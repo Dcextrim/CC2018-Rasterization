@@ -6,9 +6,9 @@ class Model(object):
     def __init__(self):
         self.vertices = []
 
-        self.translation = [0, 0, 0]  # Traslación del modelo
-        self.rotation = [0, 0, 0]    # Rotación del modelo
-        self.scale = [1, 1, 1]      # Escalado del modelo
+        self.translation = [0.0, 0.0, 0.0]  # Traslación del modelo
+        self.rotation = [0.0, 0.0, 0.0]    # Rotación del modelo
+        self.scale = [1.0, 1.0, 1.0]      # Escalado del modelo
 
         self.vertexShader = None  # Shader de vértices por defecto
 
@@ -30,5 +30,46 @@ class Model(object):
 
         """Multiplica las matrices para obtener la matriz del modelo"""
         return translateMat * rotateMat * scaleMat
+    
+    def centerAndScale(self, screenWidth, screenHeight, margin=50):
+        """Centra y escala el modelo para que quepa en pantalla"""
+        if not self.vertices:
+            return
+        
+        # Calcular bounding box
+        xs = [self.vertices[i] for i in range(0, len(self.vertices), 3)]
+        ys = [self.vertices[i+1] for i in range(0, len(self.vertices), 3)]
+        zs = [self.vertices[i+2] for i in range(0, len(self.vertices), 3)]
+        
+        min_x, max_x = min(xs), max(xs)
+        min_y, max_y = min(ys), max(ys)
+        min_z, max_z = min(zs), max(zs)
+        
+        # Dimensiones del modelo
+        width = max_x - min_x
+        height = max_y - min_y
+        depth = max_z - min_z
+        
+        # Calcular escala para que quepa en pantalla
+        available_width = screenWidth - 2 * margin
+        available_height = screenHeight - 2 * margin
+        
+        scale_x = available_width / width if width > 0 else 1
+        scale_y = available_height / height if height > 0 else 1
+        scale = min(scale_x, scale_y) * 0.8  # Factor de seguridad
+        
+        # Aplicar escala
+        self.scale = [float(scale), float(scale), float(scale)]
+        
+        # Centrar el modelo
+        center_x = (min_x + max_x) / 2
+        center_y = (min_y + max_y) / 2
+        center_z = (min_z + max_z) / 2
+        
+        self.translation = [
+            float(screenWidth / 2 - center_x * scale),
+            float(screenHeight / 2 - center_y * scale),
+            float(-center_z * scale)
+        ]
 
         

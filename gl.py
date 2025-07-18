@@ -1,4 +1,5 @@
 #Graphics Library (gl.py)
+import random
 
 POINTS = 0
 LINES = 1
@@ -25,6 +26,9 @@ class Renderer(object):
 
         self.activeModelMatrix = None
         self.activeVertexShader = None
+        
+        # Colores aleatorios para cada triángulo (se generan una vez)
+        self.triangleColors = []
         
 
     def glClearColor(self, r, g, b):
@@ -64,12 +68,16 @@ class Renderer(object):
         # Verifica que el punto esté dentro de los límites de la pantalla
         if (0 <= x < self.width) and (0 <= y < self.height):
             # Usa el color especificado o el color actual
-            color = [int(i * 255) for i in (color or self.currColor)]
+            if color is None:
+                color = self.currColor
+            
+            # Convierte el color de 0-1 a 0-255 para Pygame
+            pygame_color = [int(i * 255) for i in color]
 
             # Dibuja el punto en Pygame (invierte Y porque Pygame usa origen arriba-izquierda)
-            self.screen.set_at((x, self.height - 1 - y), color)
+            self.screen.set_at((x, self.height - 1 - y), pygame_color)
 
-            # Almacena el color en el frameBuffer para exportar
+            # Almacena el color en el frameBuffer para exportar (mantén formato 0-1)
             self.frameBuffer[x][y] = color
 
     def glLine(self, p0, p1, color=None):
@@ -158,15 +166,12 @@ class Renderer(object):
     def glFillPolygon(self, puntos, color = None):
         # Paso 1: ¿Qué rango de Y se necesita procesar?
         # Encuentra la Y más alta y más baja del polígono
-        Ymax = max(p[1] for p in puntos)  # Coordenada Y máxima
-        Ymin = min(p[1] for p in puntos)  # Coordenada Y mínima
+        Ymax = int(max(p[1] for p in puntos))  # Coordenada Y máxima
+        Ymin = int(min(p[1] for p in puntos))  # Coordenada Y mínima
         
         # Paso 2: Para cada Y en ese rango...
-
         for y in range(Ymin, Ymax + 1):  # +1 para incluir Ymax
-
             intersecciones = []
-
 
             for i in range(len(puntos)):
                 # Punto actual del borde
@@ -183,11 +188,12 @@ class Renderer(object):
                 # Verifica si la línea horizontal Y intersecta con este borde
                 # Condición: Y debe estar entre las coordenadas Y de los dos puntos del borde
                 if (p0[1] <= y < p1[1] or p1[1] <= y < p0[1]):
-                    # Calcula la coordenada X donde intersecta usando interpolación lineal
-                    # Fórmula: x = x0 + (y - y0) * ((x1 - x0) / (y1 - y0))
-                    inter = p0[0] + (p1[0] - p0[0]) * (y - p0[1]) / (p1[1] - p0[1])
-
-                    intersecciones.append(inter)
+                    # Evita división por cero
+                    if p1[1] != p0[1]:
+                        # Calcula la coordenada X donde intersecta usando interpolación lineal
+                        # Fórmula: x = x0 + (y - y0) * ((x1 - x0) / (y1 - y0))
+                        inter = p0[0] + (p1[0] - p0[0]) * (y - p0[1]) / (p1[1] - p0[1])
+                        intersecciones.append(inter)
 
             # Paso 4: Ordenar las intersecciones por X
             intersecciones.sort()
@@ -197,90 +203,21 @@ class Renderer(object):
             for x in range(0, len(intersecciones), 2):
                 # Verifica que existe el siguiente elemento del par
                 if x + 1 < len(intersecciones):
-
-                    x0 = round(intersecciones[x])
-
-                    x1 = round(intersecciones[x + 1])
+                    x0 = int(intersecciones[x])
+                    x1 = int(intersecciones[x + 1])
 
                     # Rellena todos los píxeles entre x0 y x1 en la línea Y actual
                     for x_pixel in range(x0, x1 + 1):  # +1 para incluir x1
                         # Dibuja cada píxel usando glPoint
                         self.glPoint(x_pixel, y, color)
 
-    def glTriangle(self, A, B, C):
-
-        self.glLine(A, B) #dibujar el primer lado del triangulo
-        self.glLine(B, C) #dibujar el segundo lado del triangulo
-        self.glLine(C, A) #dibujar el tercer lado del triangulo
-
-        #Hay que asegurarse que los vertices esten en el orden correcto
-        #A.y > B.y > C.y (Es para asegurar el orden de los vertices)
-        pass 
-        if A[1] < B[1]:
-                A, B = B, A
-
-        if A[1] < C[1]:
-            A, C = C, A
+    def glTriangle(self, A, B, C, color=None):
+        # Usar el color proporcionado o generar uno aleatorio si no se proporciona
+        if color is None:
+            color = [random.random(), random.random(), random.random()]
         
-
-        if B[1] < C[1]:
-            B, C = C, B
-        #si el triangulo es plano por abajo
-        def flateBottom(vA, vB, vC):
-            try: # Si la pendiente es cero, no se puede dividir por cero
-                mBA = (vB[0] - vA[0]) / (vB[1] - vA[1]) # pendiente de la linea BA
-                mCA = (vC[0] - vA[0]) / (vC[1] - vA[1]) # pendiente de la linea CA
-            except:
-                pass
-            else:
-                if vB[0] > vC[0]:
-                    vB, vC = vC, vB
-                    mBA, mCA = mCA, mBA
-                
-                x0 = vB[0]
-                x1 = vC[0]
-
-                for y in range(round(vB[1]), round(vA[1] + 1)): #desde el punto B hasta el punto A 
-                    for x in range(round(x0), round(x1 +1)): 
-                        self.glPoint(x, y)
-                    x0 += mBA
-                    x1 += mCA 
-
-        #si el triangulo es plano por arriba
-        def flatTop(vA, vB, vC):
-            try: # Si la pendiente es cero, no se puede dividir por cero
-                mCA = (vC[0] - vA[0]) / (vC[1] - vA[1]) # pendiente de la linea CA
-                mCB = (vC[0] - vB[0]) / (vC[1] - vB[1]) # pendiente de la linea CB
-            except:
-                pass
-            else:
-                if vA[0] > vB[0]:
-                    vA, vB = vB, vA
-                    mCA, mCB = mCB, mCA
-                
-                x0 = vA[0]
-                x1 = vB[0]
-
-                for y in range(round(vA[1]), round(vC[1] - 1), - 1): #desde el punto A hasta el punto B 
-                    for x in range(round(x0), round(x1 +1)): 
-                        self.glPoint(x, y)
-                    x0 -= mCA
-                    x1 -= mCB 
-
-        if B[1] == C[1]: #Plano abajo
-            flateBottom(A, B, C)
-
-        elif A[1] == B[1]: #Plano arriba
-            flatTop(A, B, C)
-
-        else:
-            #Es irregular
-            #Hay que dibujar ambos casos
-            #Teorema del intercepto (Se puede sacar el punto de interseccion entre dos lineas)
-            D = [ A[0] + ((B[1] - A[1]) / (C[1] - A[1])) * (C[0] - A[0]), B[1]]
-
-            flateBottom(A, B, D)
-            flatTop(B, D, C)
+        # Usar glFillPolygon para rellenar el triángulo
+        self.glFillPolygon([A, B, C], color)
 
     def glRender(self): #Dibuja el contenido
         for model in self.models:
@@ -302,6 +239,14 @@ class Renderer(object):
                 vertexBuffer.append(x)
                 vertexBuffer.append(y)
                 vertexBuffer.append(z)
+
+            # Generar colores aleatorios para cada triángulo (solo la primera vez)
+            num_triangles = len(vertexBuffer) // 9  # 9 valores por triángulo (3 vértices * 3 coordenadas)
+            if len(self.triangleColors) < num_triangles:
+                self.triangleColors = []
+                for _ in range(num_triangles):
+                    color = [random.random(), random.random(), random.random()]
+                    self.triangleColors.append(color)
 
             self.glDrawPrimitives(vertexBuffer, 3) #Llama a la funcion para dibujar las primitivas
 
@@ -325,8 +270,13 @@ class Renderer(object):
                     self.glLine((x0, y0), (x1, y1))
 
         elif self.primitiveType == TRIANGLES: #Si dibujar triangulos
+            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
                 B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
                 C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
-                self.glTriangle(A, B, C)
+                
+                # Usar el color pre-generado para este triángulo
+                color = self.triangleColors[triangle_index] if triangle_index < len(self.triangleColors) else [1, 1, 1]
+                self.glTriangle(A, B, C, color)
+                triangle_index += 1

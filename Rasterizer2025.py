@@ -5,6 +5,16 @@ from shaders import *
 from BMP_Writer import GenerateBMP
 from lectorobj import OBJReader
 
+"""
+CONTROLES:
+- Flechas: Mover el modelo (arriba, abajo, izquierda, derecha)
+- W/S: Escalar el modelo (aumentar/disminuir)
+- A/D: Rotar en Z
+- Q/E: Rotar en X
+- Z/C: Rotar en Y
+- 1/2/3: Cambiar tipo (puntos/líneas/triángulos)
+"""
+
 
 width = 960
 height = 540 
@@ -14,14 +24,19 @@ clock = pygame.time.Clock()
 
 rend = Renderer(screen)
 
-triangleModel = Model() #crear el modelo
-triangleModel.vertices = [110, 70, 0, 
-                           150, 160, 0, 
-                           170, 80, 0] 
+# Cargar modelo OBJ
+ruta_archivo = "obj/Deer.obj"
+lector = OBJReader(ruta_archivo)
 
-triangleModel.vertexShader = vertexShader #asignar el shader de vertices
+# Crear modelo y cargar vertices del archivo OBJ
+Model = Model()
+Model.vertices = lector.get_triangulated_vertices()
+Model.vertexShader = vertexShader
 
-rend.models.append(triangleModel)
+# Centrar y escalar el modelo automáticamente
+Model.centerAndScale(width, height)
+
+rend.models.append(Model)
 
 
 isRunning = True
@@ -43,34 +58,41 @@ while isRunning:
 
     keys = pygame.key.get_pressed() #obtener las teclas presionadas
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha
-        triangleModel.translation[0] += 10 * deltaTime #mover el modelo a la derecha
+        Model.translation[0] += 10 * deltaTime #mover el modelo a la derecha
     if keys[pygame.K_LEFT]: #Si presiono la flecha izquierda
-        triangleModel.translation[0] -= 10 * deltaTime #mover el modelo a la izquierda
+        Model.translation[0] -= 10 * deltaTime #mover el modelo a la izquierda
     if keys[pygame.K_UP]: #Si presiono la flecha arriba
-        triangleModel.translation[1] += 10 * deltaTime #mover el modelo hacia
+        Model.translation[1] += 10 * deltaTime #mover el modelo hacia
     if keys[pygame.K_DOWN]: #Si presiono la flecha abajo
-        triangleModel.translation[1] -= 10 * deltaTime #mover el modelo hacia abajo
+        Model.translation[1] -= 10 * deltaTime #mover el modelo hacia abajo
 
 
     if keys[pygame.K_d]: 
-        triangleModel.rotation[2] += 20 * deltaTime #rotar el modelo hacia la derecha
+        Model.rotation[2] += 20 * deltaTime #rotar el modelo en Z (roll)
     if keys[pygame.K_a]: 
-        triangleModel.rotation[0] -= 20 * deltaTime #rotar el modelo hacia la izquierda
+        Model.rotation[2] -= 20 * deltaTime #rotar el modelo en Z (roll) hacia la izquierda
+    
+    # Rotación en X (pitch)
+    if keys[pygame.K_q]: 
+        Model.rotation[0] += 20 * deltaTime #rotar el modelo en X hacia arriba
+    if keys[pygame.K_e]: 
+        Model.rotation[0] -= 20 * deltaTime #rotar el modelo en X hacia abajo
+    
+    # Rotación en Y (yaw)
+    if keys[pygame.K_z]: 
+        Model.rotation[1] += 20 * deltaTime #rotar el modelo en Y hacia la derecha
+    if keys[pygame.K_c]: 
+        Model.rotation[1] -= 20 * deltaTime #rotar el modelo en Y hacia la izquierda
     
     if keys[pygame.K_w]: 
-        triangleModel.scale = [(i + deltaTime) for i in triangleModel.scale] #aumentar el modelo
+        Model.scale = [(i + deltaTime) for i in Model.scale] #aumentar el modelo
     if keys[pygame.K_s]:
-        triangleModel.scale = [(i - deltaTime) for i in triangleModel.scale] #disminuir el modelo
-
-    ruta_archivo = "obj/skull.obj"  # Cambia esto por la ruta de tu archivo .obj
-    lector = OBJReader(ruta_archivo)
+        Model.scale = [(i - deltaTime) for i in Model.scale] #disminuir el modelo
 
     rend.glClear()
-
     rend.glRender() 
-
-
     pygame.display.flip()
 
+# Generar BMP al final
 #GenerateBMP("output.bmp", width, height, 3, rend.frameBuffer)
 pygame.quit()

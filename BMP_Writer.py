@@ -39,5 +39,14 @@ def GenerateBMP(filename: str, width: int, height: int, byteDepth: int, colorBuf
         for y in range(height):
             for x in range(width):
                 color = colorBuffer[x][y]
-                for i in range(len(color) - 1, -1, -1):
-                    file.write(color[i].to_bytes(1, "big"))
+                # Asegúrate de que el color esté en el formato correcto
+                if isinstance(color, list):
+                    # Convertir a enteros si es necesario
+                    r = int(color[0] * 255) if color[0] <= 1 else int(color[0])
+                    g = int(color[1] * 255) if color[1] <= 1 else int(color[1])
+                    b = int(color[2] * 255) if color[2] <= 1 else int(color[2])
+                else:
+                    r, g, b = color
+                
+                # BMP usa formato BGR, no RGB
+                file.write(bytes([b, g, r]))
