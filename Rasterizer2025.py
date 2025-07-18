@@ -1,8 +1,9 @@
 import pygame
-
-from gl import Renderer
-
+from gl import *
+from model import *
+from shaders import *
 from BMP_Writer import GenerateBMP
+from lectorobj import OBJReader
 
 
 width = 960
@@ -13,47 +14,63 @@ clock = pygame.time.Clock()
 
 rend = Renderer(screen)
 
-poligono1 = [(165, 380), (185, 360), (180, 330), (207, 345), (233, 330), (230, 360), (250, 380), (220, 385), (205, 410), (193, 383)]
-poligono2 = [(321, 335), (288, 286), (339, 251), (374, 302)]
-poligono3 = [(377, 249), (411, 197), (436, 249)]
-poligono4 = [(413, 177), (448, 159), (502, 88), (553, 53), (535, 36), (676, 37), (660, 52), (750, 145), (761, 179), (672, 192), (659, 214), (615, 214), (632, 230), (580, 230), (597, 215), (552, 214), (517, 144), (466, 180)]
-pologono5 = [(682, 175), (708, 120), (735, 148), (739, 170)]
+triangleModel = Model() #crear el modelo
+triangleModel.vertices = [110, 70, 0, 
+                           150, 160, 0, 
+                           170, 80, 0] 
 
+triangleModel.vertexShader = vertexShader #asignar el shader de vertices
+
+rend.models.append(triangleModel)
 
 
 isRunning = True
 while isRunning:
 
+    deltaTime = clock.tick(60)/1000.0
+
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             isRunning = False
 
+        elif event.type == pygame.KEYDOWN: #Por si apacho una tecla
+            if event.key == pygame.K_1: #Si apacho la tecla 1
+                rend.primitiveType = POINTS
+            elif event.key == pygame.K_2: #Si apacho la tecla 2
+                rend.primitiveType = LINES
+            elif event.key == pygame.K_3: #Si apacho la tecla 3
+                rend.primitiveType = TRIANGLES
 
+    keys = pygame.key.get_pressed() #obtener las teclas presionadas
+    if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha
+        triangleModel.translation[0] += 10 * deltaTime #mover el modelo a la derecha
+    if keys[pygame.K_LEFT]: #Si presiono la flecha izquierda
+        triangleModel.translation[0] -= 10 * deltaTime #mover el modelo a la izquierda
+    if keys[pygame.K_UP]: #Si presiono la flecha arriba
+        triangleModel.translation[1] += 10 * deltaTime #mover el modelo hacia
+    if keys[pygame.K_DOWN]: #Si presiono la flecha abajo
+        triangleModel.translation[1] -= 10 * deltaTime #mover el modelo hacia abajo
+
+
+    if keys[pygame.K_d]: 
+        triangleModel.rotation[2] += 20 * deltaTime #rotar el modelo hacia la derecha
+    if keys[pygame.K_a]: 
+        triangleModel.rotation[0] -= 20 * deltaTime #rotar el modelo hacia la izquierda
     
+    if keys[pygame.K_w]: 
+        triangleModel.scale = [(i + deltaTime) for i in triangleModel.scale] #aumentar el modelo
+    if keys[pygame.K_s]:
+        triangleModel.scale = [(i - deltaTime) for i in triangleModel.scale] #disminuir el modelo
 
+    ruta_archivo = "obj/skull.obj"  # Cambia esto por la ruta de tu archivo .obj
+    lector = OBJReader(ruta_archivo)
 
     rend.glClear()
 
-    
-    rend.glFillPolygon(poligono1, (1, 0, 0))
-    rend.glPolygon(poligono1)
-
-    rend.glFillPolygon(poligono2, (0, 1, 0))
-    rend.glPolygon(poligono2)
-
-    rend.glFillPolygon(poligono3, (0, 0, 1))
-    rend.glPolygon(poligono3)
-
-    rend.glFillPolygon(poligono4, (1, 1, 0))
-    rend.glPolygon(poligono4)
-
-    rend.glFillPolygon(pologono5, (0,0,0))
-    rend.glPolygon(pologono5)
-
+    rend.glRender() 
 
 
     pygame.display.flip()
-    clock.tick(60)
 
-GenerateBMP("output.bmp", width, height, 3, rend.frameBuffer)
+#GenerateBMP("output.bmp", width, height, 3, rend.frameBuffer)
 pygame.quit()

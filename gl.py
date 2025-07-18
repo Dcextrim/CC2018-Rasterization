@@ -1,5 +1,9 @@
 #Graphics Library (gl.py)
 
+POINTS = 0
+LINES = 1
+TRIANGLES = 2
+
 class Renderer(object):
     def __init__(self, screen):
         # Guarda la referencia a la pantalla de Pygame
@@ -14,6 +18,14 @@ class Renderer(object):
 
         # Limpia la pantalla con el color de fondo
         self.glClear()
+
+        self.primitiveType = TRIANGLES
+
+        self.models = []
+
+        self.activeModelMatrix = None
+        self.activeVertexShader = None
+        
 
     def glClearColor(self, r, g, b):
         # Asegura que los valores estén entre 0 y 1
@@ -194,3 +206,127 @@ class Renderer(object):
                     for x_pixel in range(x0, x1 + 1):  # +1 para incluir x1
                         # Dibuja cada píxel usando glPoint
                         self.glPoint(x_pixel, y, color)
+
+    def glTriangle(self, A, B, C):
+
+        self.glLine(A, B) #dibujar el primer lado del triangulo
+        self.glLine(B, C) #dibujar el segundo lado del triangulo
+        self.glLine(C, A) #dibujar el tercer lado del triangulo
+
+        #Hay que asegurarse que los vertices esten en el orden correcto
+        #A.y > B.y > C.y (Es para asegurar el orden de los vertices)
+        pass 
+        if A[1] < B[1]:
+                A, B = B, A
+
+        if A[1] < C[1]:
+            A, C = C, A
+        
+
+        if B[1] < C[1]:
+            B, C = C, B
+        #si el triangulo es plano por abajo
+        def flateBottom(vA, vB, vC):
+            try: # Si la pendiente es cero, no se puede dividir por cero
+                mBA = (vB[0] - vA[0]) / (vB[1] - vA[1]) # pendiente de la linea BA
+                mCA = (vC[0] - vA[0]) / (vC[1] - vA[1]) # pendiente de la linea CA
+            except:
+                pass
+            else:
+                if vB[0] > vC[0]:
+                    vB, vC = vC, vB
+                    mBA, mCA = mCA, mBA
+                
+                x0 = vB[0]
+                x1 = vC[0]
+
+                for y in range(round(vB[1]), round(vA[1] + 1)): #desde el punto B hasta el punto A 
+                    for x in range(round(x0), round(x1 +1)): 
+                        self.glPoint(x, y)
+                    x0 += mBA
+                    x1 += mCA 
+
+        #si el triangulo es plano por arriba
+        def flatTop(vA, vB, vC):
+            try: # Si la pendiente es cero, no se puede dividir por cero
+                mCA = (vC[0] - vA[0]) / (vC[1] - vA[1]) # pendiente de la linea CA
+                mCB = (vC[0] - vB[0]) / (vC[1] - vB[1]) # pendiente de la linea CB
+            except:
+                pass
+            else:
+                if vA[0] > vB[0]:
+                    vA, vB = vB, vA
+                    mCA, mCB = mCB, mCA
+                
+                x0 = vA[0]
+                x1 = vB[0]
+
+                for y in range(round(vA[1]), round(vC[1] - 1), - 1): #desde el punto A hasta el punto B 
+                    for x in range(round(x0), round(x1 +1)): 
+                        self.glPoint(x, y)
+                    x0 -= mCA
+                    x1 -= mCB 
+
+        if B[1] == C[1]: #Plano abajo
+            flateBottom(A, B, C)
+
+        elif A[1] == B[1]: #Plano arriba
+            flatTop(A, B, C)
+
+        else:
+            #Es irregular
+            #Hay que dibujar ambos casos
+            #Teorema del intercepto (Se puede sacar el punto de interseccion entre dos lineas)
+            D = [ A[0] + ((B[1] - A[1]) / (C[1] - A[1])) * (C[0] - A[0]), B[1]]
+
+            flateBottom(A, B, D)
+            flatTop(B, D, C)
+
+    def glRender(self): #Dibuja el contenido
+        for model in self.models:
+
+            self.activeModelMatrix = model.GetModelMatrix() #Obtener la matriz del modelo
+            self.activeVertexShader = model.vertexShader #Obtener el shader de vertices
+
+            vertexBuffer = []
+
+            for i in range(0, len(model.vertices), 3): #Recorrer los vertices del modelo
+                x = model.vertices[i]
+                y = model.vertices[i + 1]
+                z = model.vertices[i + 2]
+
+                if self.activeVertexShader: #Si hay un shader activo
+                    x, y, z = self.activeVertexShader([x,y,z],
+                                                      modelMatrix = self.activeModelMatrix)
+
+                vertexBuffer.append(x)
+                vertexBuffer.append(y)
+                vertexBuffer.append(z)
+
+            self.glDrawPrimitives(vertexBuffer, 3) #Llama a la funcion para dibujar las primitivas
+
+    def glDrawPrimitives(self, buffer, vertexOffset): #Depende de la primitiva es lo que se dibuja
+        
+        if self.primitiveType == POINTS: 
+            for i in range(0, len(buffer), vertexOffset):
+                x = buffer[i]
+                y = buffer[i + 1]
+                z = buffer[i + 2]
+                self.glPoint(x, y)
+
+        elif self.primitiveType == LINES: #Si dibujar lineas
+            for i in range(0, len(buffer), vertexOffset * 3): #Recorrer los vertices del modelo
+                for j in range(3):
+                    x0 = buffer[i + vertexOffset * j + 0] #Primer punto
+                    y0 = buffer[i + vertexOffset * j + 1] #Primer punto
+
+                    x1 = buffer[i + vertexOffset * ((j + 1) % 3) + 0] #Segundo punto
+                    y1 = buffer[i + vertexOffset * ((j + 1) % 3) + 1] #Segundo punto
+                    self.glLine((x0, y0), (x1, y1))
+
+        elif self.primitiveType == TRIANGLES: #Si dibujar triangulos
+            for i in range(0, len(buffer), vertexOffset * 3):
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                self.glTriangle(A, B, C)
