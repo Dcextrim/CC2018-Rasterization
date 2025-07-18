@@ -101,3 +101,5 @@ CC2018-Rasterization/
 │   └── ...
 └── README.md              # Este archivo
 ```
+
+<img width="1397" height="761" alt="image" src="https://github.com/user-attachments/assets/037edc60-3ff7-4f0e-80b6-84137390c1f3" />
