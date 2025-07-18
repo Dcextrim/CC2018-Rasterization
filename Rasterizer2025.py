@@ -94,5 +94,5 @@ while isRunning:
     pygame.display.flip()
 
 # Generar BMP al final
-#GenerateBMP("output.bmp", width, height, 3, rend.frameBuffer)
+GenerateBMP("output.bmp", width, height, 3, rend.frameBuffer)
 pygame.quit()

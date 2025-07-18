@@ -30,6 +30,9 @@ class Renderer(object):
         # Colores aleatorios para cada triángulo (se generan una vez)
         self.triangleColors = []
         
+        # Z-buffer para manejo de profundidad
+        self.zBuffer = []
+        
 
     def glClearColor(self, r, g, b):
         # Asegura que los valores estén entre 0 y 1
@@ -59,6 +62,10 @@ class Renderer(object):
         # Se usa para exportar a BMP posteriormente
         self.frameBuffer = [[self.clearColor for y in range(self.height)] 
                             for x in range(self.width)]
+        
+        # Inicializa el Z-buffer con valores muy grandes (lejos)
+        self.zBuffer = [[float('inf') for y in range(self.height)] 
+                       for x in range(self.width)]
 
     def glPoint(self, x, y, color=None):
         # Redondea las coordenadas a enteros
@@ -216,8 +223,31 @@ class Renderer(object):
         if color is None:
             color = [random.random(), random.random(), random.random()]
         
-        # Usar glFillPolygon para rellenar el triángulo
-        self.glFillPolygon([A, B, C], color)
+        # Método usando coordenadas baricéntricas con Z-buffer
+        # Calcular bounding box del triángulo
+        min_x = int(min(A[0], B[0], C[0]))
+        max_x = int(max(A[0], B[0], C[0]))
+        min_y = int(min(A[1], B[1], C[1]))
+        max_y = int(max(A[1], B[1], C[1]))
+        
+        # Para cada píxel en el bounding box, verificar si está dentro del triángulo
+        for y in range(min_y, max_y + 1):
+            for x in range(min_x, max_x + 1):
+                # Verificar si el punto está dentro del triángulo usando coordenadas baricéntricas
+                coords = barycentricCoords(A, B, C, [x, y])
+                if coords is not None:
+                    # El punto está dentro del triángulo
+                    u, v, w = coords
+                    
+                    # Interpolar la profundidad Z usando coordenadas baricéntricas
+                    z = u * A[2] + v * B[2] + w * C[2]
+                    
+                    # Verificar si está dentro de los límites de la pantalla
+                    if (0 <= x < self.width) and (0 <= y < self.height):
+                        # Test de profundidad: solo dibujar si está más cerca
+                        if z < self.zBuffer[x][y]:
+                            self.zBuffer[x][y] = z
+                            self.glPoint(x, y, color)
 
     def glRender(self): #Dibuja el contenido
         for model in self.models:
@@ -280,3 +310,40 @@ class Renderer(object):
                 color = self.triangleColors[triangle_index] if triangle_index < len(self.triangleColors) else [1, 1, 1]
                 self.glTriangle(A, B, C, color)
                 triangle_index += 1
+
+
+def barycentricCoords(A, B, C, P):
+    
+    # Se saca el área de los subtriángulos y del triángulo
+    # mayor usando el Shoelace Theorem, una fórmula que permite
+    # sacar el área de un polígono de cualquier cantidad de vértices.
+
+    areaPCB = abs((P[0]*C[1] + C[0]*B[1] + B[0]*P[1]) - 
+                  (P[1]*C[0] + C[1]*B[0] + B[1]*P[0]))
+
+    areaACP = abs((A[0]*C[1] + C[0]*P[1] + P[0]*A[1]) - 
+                  (A[1]*C[0] + C[1]*P[0] + P[1]*A[0]))
+
+    areaABP = abs((A[0]*B[1] + B[0]*P[1] + P[0]*A[1]) - 
+                  (A[1]*B[0] + B[1]*P[0] + P[1]*A[0]))
+
+    areaABC = abs((A[0]*B[1] + B[0]*C[1] + C[0]*A[1]) - 
+                  (A[1]*B[0] + B[1]*C[0] + C[1]*A[0]))
+
+    # Si el área del triángulo es 0, retornar nada para
+    # prevenir división por 0.
+    if areaABC == 0:
+        return None
+
+    # Determinar las coordenadas baricéntricas dividiendo el 
+    # área de cada subtriángulo por el área del triángulo mayor.
+    u = areaPCB / areaABC
+    v = areaACP / areaABC
+    w = areaABP / areaABC
+
+    # Si cada coordenada está entre 0 a 1 y la suma de las tres
+    # es igual a 1, entonces son válidas.
+    if 0<=u<=1 and 0<=v<=1 and 0<=w<=1:
+        return (u, v, w)
+    else:
+        return None
