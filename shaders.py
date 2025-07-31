@@ -21,6 +21,28 @@ def vertexShader(vertex, **kwargs):
             vt[2] / vt[3]] #Dividir por la cuarta componente para normalizar
     return vt #Devolver el vertice transformado
 
+def vertexShaderWithTexture(vertex, **kwargs):
+    """Vertex shader para vértices con coordenadas de textura y normales"""
+    modelMatrix = kwargs["modelMatrix"]
+    
+    # Extraer posición (primeros 3 elementos)
+    pos = [vertex[0], vertex[1], vertex[2], 1]
+    
+    # Transformar posición
+    transformed_pos = modelMatrix @ pos
+    transformed_pos = transformed_pos.tolist()[0]
+    
+    # Normalizar coordenadas homogéneas
+    final_pos = [transformed_pos[0] / transformed_pos[3],
+                 transformed_pos[1] / transformed_pos[3], 
+                 transformed_pos[2] / transformed_pos[3]]
+    
+    # Agregar coordenadas de textura y normales sin transformar
+    # Formato: [x, y, z, u, v, nx, ny, nz]
+    result = final_pos + vertex[3:]  # Agregar u, v, nx, ny, nz
+    
+    return result
+
 def flatShader(**kwargs):
     """
     Flat shader que calcula la iluminación usando el producto punto entre
@@ -62,3 +84,45 @@ def flatShader(**kwargs):
     b = max(0, min(1, b))
 
     return [r, g, b]
+
+def textureShader(**kwargs):
+    """
+    Shader que aplica texturas usando coordenadas UV y iluminación básica
+    """
+    A, B, C = kwargs["verts"]
+    barycentrics = kwargs.get("barycentrics", [1/3, 1/3, 1/3])
+    material = kwargs.get("material", None)
+    dirLight = kwargs.get("dirLight", [0, 0, -1])
+    
+    u, v, w = barycentrics
+    
+    # Interpolar coordenadas de textura usando coordenadas baricéntricas
+    # Formato de vértice: [x, y, z, u, v, nx, ny, nz]
+    tex_u = u * A[3] + v * B[3] + w * C[3]
+    tex_v = u * A[4] + v * B[4] + w * C[4]
+    
+    # Interpolar normales
+    normal_x = u * A[5] + v * B[5] + w * C[5]
+    normal_y = u * A[6] + v * B[6] + w * C[6]
+    normal_z = u * A[7] + v * B[7] + w * C[7]
+    
+    normal = [normal_x, normal_y, normal_z]
+    
+    # Obtener color de la textura si hay material
+    if material and material.diffuse_map:
+        texture_color = material.get_diffuse_color(tex_u, tex_v)
+    else:
+        # Color por defecto si no hay textura
+        texture_color = [0.8, 0.8, 0.8]
+    
+    # Calcular iluminación básica
+    intensity = np.dot(normal, -np.array(dirLight))
+    intensity = max(0.1, min(1.0, intensity))  # Ambient mínimo del 10%
+    
+    # Aplicar iluminación al color de la textura
+    final_color = [texture_color[i] * intensity for i in range(3)]
+    
+    # Clamp valores
+    final_color = [max(0, min(1, c)) for c in final_color]
+    
+    return final_color

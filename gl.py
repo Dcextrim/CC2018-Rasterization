@@ -1,10 +1,12 @@
 #Graphics Library (gl.py)
 import random
+import numpy as np
 
 POINTS = 0
 LINES = 1
 TRIANGLES = 2
 TRIANGLES_SOLID = 3
+TRIANGLES_TEXTURED = 4
 
 class Renderer(object):
     def __init__(self, screen):
@@ -223,6 +225,62 @@ class Renderer(object):
                         # Dibuja cada píxel usando glPoint
                         self.glPoint(x_pixel, y, color)
 
+    def glTriangleTextured(self, A, B, C, material=None):
+        """Dibuja un triángulo con textura usando coordenadas baricéntricas"""
+        # Calcular bounding box del triángulo
+        min_x = int(min(A[0], B[0], C[0]))
+        max_x = int(max(A[0], B[0], C[0]))
+        min_y = int(min(A[1], B[1], C[1]))
+        max_y = int(max(A[1], B[1], C[1]))
+        
+        # CLIPPING: Limitar el bounding box a los límites de la pantalla
+        min_x = max(0, min_x)
+        max_x = min(self.width - 1, max_x)
+        min_y = max(0, min_y)
+        max_y = min(self.height - 1, max_y)
+        
+        # Si el bounding box está completamente fuera de la pantalla, no dibujar nada
+        if min_x > max_x or min_y > max_y:
+            return
+        
+        # Para cada píxel en el bounding box
+        for y in range(min_y, max_y + 1):
+            for x in range(min_x, max_x + 1):
+                # Verificar si el punto está dentro del triángulo
+                coords = barycentricCoords(A, B, C, [x, y])
+                if coords is not None:
+                    u, v, w = coords
+                    
+                    # Interpolar profundidad Z
+                    z = u * A[2] + v * B[2] + w * C[2]
+                    
+                    # Test de profundidad
+                    if z < self.zBuffer[x][y]:
+                        self.zBuffer[x][y] = z
+                        
+                        # Aplicar shader de textura
+                        final_color = [0.8, 0.8, 0.8]  # Color por defecto
+                        if self.activeFragmentShader:
+                            final_color = self.activeFragmentShader(
+                                verts=[A, B, C],
+                                barycentrics=[u, v, w],
+                                material=material,
+                                dirLight=self.dirLight
+                            )
+                        
+                        self.glPoint(x, y, final_color)
+                if coords is not None:
+                    u, v, w = coords
+                    
+                    # Interpolar profundidad Z
+                    z = u * A[2] + v * B[2] + w * C[2]
+                    
+                    # Test de profundidad
+                    if z < self.zBuffer[x][y]:
+                        self.zBuffer[x][y] = z
+                        
+                        self.glPoint(x, y, final_color)
+
     def glTriangle(self, A, B, C, color=None):
         # Usar el color proporcionado o generar uno aleatorio si no se proporciona
         if color is None:
@@ -234,6 +292,17 @@ class Renderer(object):
         max_x = int(max(A[0], B[0], C[0]))
         min_y = int(min(A[1], B[1], C[1]))
         max_y = int(max(A[1], B[1], C[1]))
+        
+        # CLIPPING: Limitar el bounding box a los límites de la pantalla
+        # Esto previene que se procesen píxeles fuera de la pantalla
+        min_x = max(0, min_x)  # No menor que 0
+        max_x = min(self.width - 1, max_x)  # No mayor que ancho - 1
+        min_y = max(0, min_y)  # No menor que 0  
+        max_y = min(self.height - 1, max_y)  # No mayor que alto - 1
+        
+        # Si el bounding box está completamente fuera de la pantalla, no dibujar nada
+        if min_x > max_x or min_y > max_y:
+            return
         
         # Para cada píxel en el bounding box, verificar si está dentro del triángulo
         for y in range(min_y, max_y + 1):
@@ -247,22 +316,20 @@ class Renderer(object):
                     # Interpolar la profundidad Z usando coordenadas baricéntricas
                     z = u * A[2] + v * B[2] + w * C[2]
                     
-                    # Verificar si está dentro de los límites de la pantalla
-                    if (0 <= x < self.width) and (0 <= y < self.height):
-                        # Test de profundidad: solo dibujar si está más cerca
-                        if z < self.zBuffer[x][y]:
-                            self.zBuffer[x][y] = z
-                            
-                            # Aplicar fragment shader si está disponible
-                            final_color = color
-                            if self.activeFragmentShader:
-                                final_color = self.activeFragmentShader(
-                                    verts=[A, B, C],
-                                    pixelColor=color,
-                                    dirLight=self.dirLight
-                                )
-                            
-                            self.glPoint(x, y, final_color)
+                    # Test de profundidad: solo dibujar si está más cerca
+                    if z < self.zBuffer[x][y]:
+                        self.zBuffer[x][y] = z
+                        
+                        # Aplicar fragment shader si está disponible
+                        final_color = color
+                        if self.activeFragmentShader:
+                            final_color = self.activeFragmentShader(
+                                verts=[A, B, C],
+                                pixelColor=color,
+                                dirLight=self.dirLight
+                            )
+                        
+                        self.glPoint(x, y, final_color)
 
     def glRender(self): #Dibuja el contenido
         for model in self.models:
@@ -272,28 +339,44 @@ class Renderer(object):
 
             vertexBuffer = []
 
-            for i in range(0, len(model.vertices), 3): #Recorrer los vertices del modelo
-                x = model.vertices[i]
-                y = model.vertices[i + 1]
-                z = model.vertices[i + 2]
+            # Determinar el tamaño de vértice (3 para xyz, 8 para xyz+uv+normal)
+            vertex_size = 8 if len(model.vertices) > 0 and len(model.vertices) % 8 == 0 else 3
+            
+            for i in range(0, len(model.vertices), vertex_size): #Recorrer los vertices del modelo
+                if vertex_size == 3:
+                    # Vértices simples (x, y, z)
+                    x = model.vertices[i]
+                    y = model.vertices[i + 1]
+                    z = model.vertices[i + 2]
 
-                if self.activeVertexShader: #Si hay un shader activo
-                    x, y, z = self.activeVertexShader([x,y,z],
-                                                      modelMatrix = self.activeModelMatrix)
+                    if self.activeVertexShader: #Si hay un shader activo
+                        x, y, z = self.activeVertexShader([x,y,z],
+                                                          modelMatrix = self.activeModelMatrix)
 
-                vertexBuffer.append(x)
-                vertexBuffer.append(y)
-                vertexBuffer.append(z)
+                    vertexBuffer.append(x)
+                    vertexBuffer.append(y)
+                    vertexBuffer.append(z)
+                else:
+                    # Vértices con textura (x, y, z, u, v, nx, ny, nz)
+                    vertex_data = model.vertices[i:i+vertex_size]
+                    
+                    if self.activeVertexShader: #Si hay un shader activo
+                        transformed_vertex = self.activeVertexShader(vertex_data,
+                                                                     modelMatrix = self.activeModelMatrix)
+                        vertexBuffer.extend(transformed_vertex)
+                    else:
+                        vertexBuffer.extend(vertex_data)
 
             # Generar colores aleatorios para cada triángulo (solo la primera vez)
-            num_triangles = len(vertexBuffer) // 9  # 9 valores por triángulo (3 vértices * 3 coordenadas)
+            vertex_offset = vertex_size  # Usar el tamaño correcto de vértice
+            num_triangles = len(vertexBuffer) // (vertex_offset * 3)  # 3 vértices por triángulo
             if len(self.triangleColors) < num_triangles:
                 self.triangleColors = []
                 for _ in range(num_triangles):
                     color = [random.random(), random.random(), random.random()]
                     self.triangleColors.append(color)
 
-            self.glDrawPrimitives(vertexBuffer, 3) #Llama a la funcion para dibujar las primitivas
+            self.glDrawPrimitives(vertexBuffer, vertex_offset) #Llama a la funcion para dibujar las primitivas
 
     def glDrawPrimitives(self, buffer, vertexOffset): #Depende de la primitiva es lo que se dibuja
         
@@ -324,9 +407,20 @@ class Renderer(object):
                 B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
                 C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
                 
-                # Usar el color pre-generado para este triángulo
-                color = self.triangleColors[triangle_index] if triangle_index < len(self.triangleColors) else [1, 1, 1]
-                self.glTriangle(A, B, C, color)
+                # Verificar que el triángulo no sea degenerado (área > 0)
+                # Calcular área usando producto cruz
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                
+                # Producto cruz para calcular el área
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
+                
+                # Solo dibujar si el triángulo tiene área significativa
+                if cross_product_magnitude > 1e-6:
+                    # Usar el color pre-generado para este triángulo
+                    color = self.triangleColors[triangle_index] if triangle_index < len(self.triangleColors) else [1, 1, 1]
+                    self.glTriangle(A, B, C, color)
+                
                 triangle_index += 1
 
         elif self.primitiveType == TRIANGLES_SOLID: #Si dibujar triangulos de un solo color con flat shading
@@ -341,32 +435,67 @@ class Renderer(object):
                 B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
                 C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
                 
-                # Si los vértices no tienen normales (solo tienen x,y,z), calcular la normal del triángulo
-                if len(A) == 3:
-                    # Calcular normal del triángulo usando producto cruz
-                    import numpy as np
-                    
-                    # Vectores del triángulo
-                    v1 = np.array([B[0] - A[0], B[1] - A[1], B[2] - A[2]])
-                    v2 = np.array([C[0] - A[0], C[1] - A[1], C[2] - A[2]])
-                    
-                    # Normal usando producto cruz
-                    normal = np.cross(v1, v2)
-                    
-                    # Normalizar el vector normal
-                    normal_length = np.linalg.norm(normal)
-                    if normal_length > 0:
-                        normal = normal / normal_length
-                    else:
-                        normal = np.array([0, 0, 1])  # Normal por defecto
-                    
-                    # Agregar normales a los vértices
-                    A.extend(normal.tolist())
-                    B.extend(normal.tolist())
-                    C.extend(normal.tolist())
+                # Verificar que el triángulo no sea degenerado
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
-                # Dibujar triángulo con shader
-                self.glTriangle(A, B, C, solid_color)
+                if cross_product_magnitude > 1e-6:
+                    # Si los vértices no tienen normales (solo tienen x,y,z), calcular la normal del triángulo
+                    if len(A) == 3:
+                        # Calcular normal del triángulo usando producto cruz
+                        
+                        
+                        # Vectores del triángulo
+                        v1_np = np.array([B[0] - A[0], B[1] - A[1], B[2] - A[2]])
+                        v2_np = np.array([C[0] - A[0], C[1] - A[1], C[2] - A[2]])
+                        
+                        # Normal usando producto cruz
+                        normal = np.cross(v1_np, v2_np)
+                        
+                        # Normalizar el vector normal
+                        normal_length = np.linalg.norm(normal)
+                        if normal_length > 0:
+                            normal = normal / normal_length
+                        else:
+                            normal = np.array([0, 0, 1])  # Normal por defecto
+                        
+                        # Agregar normales a los vértices
+                        A.extend(normal.tolist())
+                        B.extend(normal.tolist())
+                        C.extend(normal.tolist())
+                    
+                    # Dibujar triángulo con shader
+                    self.glTriangle(A, B, C, solid_color)
+
+        elif self.primitiveType == TRIANGLES_TEXTURED: #Si dibujar triangulos con textura
+            from shaders import textureShader
+            self.activeFragmentShader = textureShader
+            
+            triangle_index = 0
+            for i in range(0, len(buffer), vertexOffset * 3):
+                # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                
+                # Verificar que el triángulo no sea degenerado
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
+                
+                if cross_product_magnitude > 1e-6:
+                    # Obtener el material para este triángulo
+                    material = None
+                    for model in self.models:
+                        if hasattr(model, 'get_triangle_material'):
+                            material = model.get_triangle_material(triangle_index)
+                            break
+                    
+                    # Dibujar triángulo con textura
+                    self.glTriangleTextured(A, B, C, material)
+                
+                triangle_index += 1
 
 
 def barycentricCoords(A, B, C, P):
@@ -387,9 +516,9 @@ def barycentricCoords(A, B, C, P):
     areaABC = abs((A[0]*B[1] + B[0]*C[1] + C[0]*A[1]) - 
                   (A[1]*B[0] + B[1]*C[0] + C[1]*A[0]))
 
-    # Si el área del triángulo es 0, retornar nada para
-    # prevenir división por 0.
-    if areaABC == 0:
+    # Si el área del triángulo es muy pequeña (casi 0), retornar nada para
+    # prevenir división por 0 y problemas numéricos.
+    if areaABC < 1e-10:
         return None
 
     # Determinar las coordenadas baricéntricas dividiendo el 
@@ -398,9 +527,13 @@ def barycentricCoords(A, B, C, P):
     v = areaACP / areaABC
     w = areaABP / areaABC
 
-    # Si cada coordenada está entre 0 a 1 y la suma de las tres
-    # es igual a 1, entonces son válidas.
-    if 0<=u<=1 and 0<=v<=1 and 0<=w<=1:
+    # Usar una tolerancia pequeña para problemas de precisión de punto flotante
+    epsilon = 1e-10
+    
+    # Si cada coordenada está entre 0 a 1 (con tolerancia) y la suma de las tres
+    # es aproximadamente igual a 1, entonces son válidas.
+    if (0-epsilon<=u<=1+epsilon and 0-epsilon<=v<=1+epsilon and 0-epsilon<=w<=1+epsilon and 
+        abs(u + v + w - 1.0) < epsilon):
         return (u, v, w)
     else:
         return None

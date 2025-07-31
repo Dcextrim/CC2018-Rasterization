@@ -12,7 +12,7 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
-- 1/2/3/4: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos)
+- 1/2/3/4/5: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura)
 """
 
 
@@ -24,14 +24,14 @@ clock = pygame.time.Clock()
 
 rend = Renderer(screen)
 
-# Cargar modelo OBJ
-ruta_archivo = "obj/cat.obj"
+# Cargar modelo OBJ con texturas
+ruta_archivo = "obj/Dorrie.obj"
 lector = OBJReader(ruta_archivo)
 
-# Crear modelo y cargar vertices del archivo OBJ
+# Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
 Model = Model()
-Model.vertices = lector.get_triangulated_vertices()
-Model.vertexShader = vertexShader
+Model.load_with_textures(lector)  # Usar el nuevo método con texturas
+Model.vertexShader = vertexShaderWithTexture  # Usar el shader que soporta texturas
 
 # Centrar y escalar el modelo automáticamente
 Model.centerAndScale(width, height)
@@ -57,6 +57,8 @@ while isRunning:
                 rend.primitiveType = TRIANGLES
             elif event.key == pygame.K_4: #Si apacho la tecla 4
                 rend.primitiveType = TRIANGLES_SOLID
+            elif event.key == pygame.K_5: #Si apacho la tecla 5
+                rend.primitiveType = TRIANGLES_TEXTURED
 
     keys = pygame.key.get_pressed() #obtener las teclas presionadas
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha

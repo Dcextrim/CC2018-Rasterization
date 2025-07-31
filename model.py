@@ -5,6 +5,8 @@ from MathLib import *
 class Model(object):
     def __init__(self):
         self.vertices = []
+        self.materials = {}  # Diccionario de materiales
+        self.triangle_materials = []  # Material para cada triángulo
 
         self.translation = [0.0, 0.0, 0.0]  # Traslación del modelo
         self.rotation = [0.0, 0.0, 0.0]    # Rotación del modelo
@@ -31,15 +33,39 @@ class Model(object):
         """Multiplica las matrices para obtener la matriz del modelo"""
         return translateMat * rotateMat * scaleMat
     
+    def load_with_textures(self, obj_reader):
+        """Carga el modelo con datos de textura del OBJ reader"""
+        self.vertices, self.triangle_materials = obj_reader.get_triangulated_vertices_with_textures()
+        self.materials = obj_reader.materials
+    
+    def get_triangle_material(self, triangle_index):
+        """Obtiene el material para un triángulo específico"""
+        if triangle_index < len(self.triangle_materials):
+            material_name = self.triangle_materials[triangle_index]
+            return self.materials.get(material_name, None)
+        return None
+    
     def centerAndScale(self, screenWidth, screenHeight, margin=50):
         """Centra y escala el modelo para que quepa en pantalla"""
         if not self.vertices:
             return
         
+        # Para vertices con textura (8 elementos por vértice: x,y,z,u,v,nx,ny,nz)
+        vertex_size = 8 if len(self.vertices) % 8 == 0 else 3
+        
         # Calcular bounding box
-        xs = [self.vertices[i] for i in range(0, len(self.vertices), 3)]
-        ys = [self.vertices[i+1] for i in range(0, len(self.vertices), 3)]
-        zs = [self.vertices[i+2] for i in range(0, len(self.vertices), 3)]
+        xs = []
+        ys = []
+        zs = []
+        
+        for i in range(0, len(self.vertices), vertex_size):
+            if i + 2 < len(self.vertices):  # Asegurar que tenemos al menos x, y, z
+                xs.append(self.vertices[i])     # x
+                ys.append(self.vertices[i+1])   # y
+                zs.append(self.vertices[i+2])   # z
+        
+        if not xs or not ys or not zs:
+            return
         
         min_x, max_x = min(xs), max(xs)
         min_y, max_y = min(ys), max(ys)
@@ -71,5 +97,3 @@ class Model(object):
             float(screenHeight / 2 - center_y * scale),
             float(-center_z * scale)
         ]
-
-        
