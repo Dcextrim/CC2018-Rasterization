@@ -24,8 +24,8 @@ class Material:
         """Obtiene el color difuso, con textura si está disponible"""
         if self.diffuse_map:
             texture_color = self.diffuse_map.get_pixel_bilinear(u, v)
-            # Multiplicar color de textura por color del material
-            return [texture_color[i] * self.diffuse[i] for i in range(3)]
+            # Usar principalmente el color de la textura con muy poca influencia del material
+            return [min(1.0, texture_color[i] * 0.9 + self.diffuse[i] * 0.1) for i in range(3)]
         else:
             return self.diffuse[:]
     

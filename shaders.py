@@ -117,7 +117,7 @@ def textureShader(**kwargs):
     
     # Calcular iluminación básica
     intensity = np.dot(normal, -np.array(dirLight))
-    intensity = max(0.1, min(1.0, intensity))  # Ambient mínimo del 10%
+    intensity = max(0.6, min(1.0, intensity))  # Ambient mínimo del 60% para texturas más brillantes
     
     # Aplicar iluminación al color de la textura
     final_color = [texture_color[i] * intensity for i in range(3)]
