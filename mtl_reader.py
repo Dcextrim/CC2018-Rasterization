@@ -1,5 +1,6 @@
 # MTL Reader - Lector de archivos de materiales MTL
 from png_reader import PNGReader
+from bmp_reader import BMPReader
 import os
 
 class Material:
@@ -42,6 +43,23 @@ class MTLReader:
         self.materials = {}
         self.mtl_directory = os.path.dirname(mtl_path)
         self.load_mtl(mtl_path)
+    
+    def load_texture(self, texture_path):
+        """Carga una textura detectando automáticamente el formato (PNG o BMP)"""
+        if not os.path.exists(texture_path):
+            print(f"Advertencia: Archivo de textura no encontrado: {texture_path}")
+            return None
+        
+        # Detectar extensión del archivo
+        _, ext = os.path.splitext(texture_path.lower())
+        
+        if ext == '.png':
+            return PNGReader(texture_path)
+        elif ext == '.bmp':
+            return BMPReader(texture_path)
+        else:
+            print(f"Formato de textura no soportado: {ext}. Solo se soportan PNG y BMP.")
+            return None
     
     def load_mtl(self, mtl_path):
         """Carga un archivo MTL y parsea los materiales"""
@@ -100,22 +118,22 @@ class MTLReader:
                         elif command == 'map_Kd':
                             # Textura difusa
                             texture_path = os.path.join(self.mtl_directory, parts[1])
-                            current_material.diffuse_map = PNGReader(texture_path)
+                            current_material.diffuse_map = self.load_texture(texture_path)
                         
                         elif command == 'map_Ka':
                             # Textura ambiente
                             texture_path = os.path.join(self.mtl_directory, parts[1])
-                            current_material.ambient_map = PNGReader(texture_path)
+                            current_material.ambient_map = self.load_texture(texture_path)
                         
                         elif command == 'map_Ks':
                             # Textura especular
                             texture_path = os.path.join(self.mtl_directory, parts[1])
-                            current_material.specular_map = PNGReader(texture_path)
+                            current_material.specular_map = self.load_texture(texture_path)
                         
                         elif command == 'map_d':
                             # Textura de opacidad
                             texture_path = os.path.join(self.mtl_directory, parts[1])
-                            current_material.opacity_map = PNGReader(texture_path)
+                            current_material.opacity_map = self.load_texture(texture_path)
         
         except Exception as e:
             print(f"Error cargando MTL {mtl_path}: {e}")

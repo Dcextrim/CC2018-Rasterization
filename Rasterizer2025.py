@@ -25,7 +25,7 @@ clock = pygame.time.Clock()
 rend = Renderer(screen)
 
 # Cargar modelo OBJ con texturas
-ruta_archivo = "obj/Dorrie.obj"
+ruta_archivo = "obj/Darunai.obj"
 lector = OBJReader(ruta_archivo)
 
 # Crear modelo y cargar vertices del archivo OBJ con soporte para texturas

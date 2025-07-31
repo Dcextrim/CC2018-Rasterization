@@ -162,6 +162,10 @@ class PNGReader:
     
     def get_pixel_bilinear(self, u, v):
         """Obtiene el color usando interpolación bilinear"""
+        # Aplicar wrapping a las coordenadas UV (repetir la textura)
+        u = u % 1.0  # Mantener u en el rango [0, 1]
+        v = v % 1.0  # Mantener v en el rango [0, 1]
+        
         # Clamp UV coordinates
         u = max(0.0, min(1.0, u))
         v = max(0.0, min(1.0, v))

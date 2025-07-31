@@ -21,6 +21,38 @@ def vertexShader(vertex, **kwargs):
             vt[2] / vt[3]] #Dividir por la cuarta componente para normalizar
     return vt #Devolver el vertice transformado
 
+def vertexShaderMVP(vertex, **kwargs):
+    """Vertex shader que aplica las matrices Model, View, Projection y Viewport"""
+    modelMatrix = kwargs.get("modelMatrix")
+    viewMatrix = kwargs.get("viewMatrix")
+    projectionMatrix = kwargs.get("projectionMatrix")  
+    viewportMatrix = kwargs.get("viewportMatrix")
+    
+    # Vector de posición homogéneo
+    vt = np.array([vertex[0], vertex[1], vertex[2], 1.0])
+    
+    # Aplicar transformaciones en orden: Model -> View -> Projection
+    if modelMatrix is not None:
+        vt = modelMatrix @ vt
+    
+    if viewMatrix is not None:
+        vt = viewMatrix @ vt
+    
+    if projectionMatrix is not None:
+        vt = projectionMatrix @ vt
+    
+    # Perspectiva divide (homogeneous divide)
+    if vt[3] != 0:
+        vt = vt / vt[3]
+    
+    # Aplicar transformación de viewport
+    if viewportMatrix is not None:
+        vt = viewportMatrix @ vt
+    
+    # Convertir de vuelta a lista y devolver solo x, y, z
+    result = vt.tolist()[0] if hasattr(vt, 'tolist') else vt.tolist()
+    return [result[0], result[1], result[2]]
+
 def vertexShaderWithTexture(vertex, **kwargs):
     """Vertex shader para vértices con coordenadas de textura y normales"""
     modelMatrix = kwargs["modelMatrix"]
@@ -42,6 +74,42 @@ def vertexShaderWithTexture(vertex, **kwargs):
     result = final_pos + vertex[3:]  # Agregar u, v, nx, ny, nz
     
     return result
+
+def vertexShaderWithTextureMVP(vertex, **kwargs):
+    """Vertex shader para vértices con texturas usando matrices MVP"""
+    modelMatrix = kwargs.get("modelMatrix")
+    viewMatrix = kwargs.get("viewMatrix") 
+    projectionMatrix = kwargs.get("projectionMatrix")
+    viewportMatrix = kwargs.get("viewportMatrix")
+    
+    # Extraer posición (primeros 3 elementos) y crear vector homogéneo
+    vt = np.array([vertex[0], vertex[1], vertex[2], 1.0])
+    
+    # Aplicar transformaciones Model -> View -> Projection
+    if modelMatrix is not None:
+        vt = modelMatrix @ vt
+    
+    if viewMatrix is not None:
+        vt = viewMatrix @ vt
+    
+    if projectionMatrix is not None:
+        vt = projectionMatrix @ vt
+    
+    # Perspectiva divide (homogeneous divide)
+    if vt[3] != 0:
+        vt = vt / vt[3]
+    
+    # Aplicar transformación de viewport
+    if viewportMatrix is not None:
+        vt = viewportMatrix @ vt
+    
+    # Convertir posición transformada a lista
+    result = vt.tolist()[0] if hasattr(vt, 'tolist') else vt.tolist()
+    final_pos = [result[0], result[1], result[2]]
+    
+    # Agregar coordenadas de textura y normales sin transformar
+    # Formato: [x, y, z, u, v, nx, ny, nz]
+    return final_pos + vertex[3:]  # Agregar u, v, nx, ny, nz
 
 def flatShader(**kwargs):
     """
@@ -101,19 +169,22 @@ def textureShader(**kwargs):
     tex_u = u * A[3] + v * B[3] + w * C[3]
     tex_v = u * A[4] + v * B[4] + w * C[4]
     
+    # Verificar que las coordenadas UV estén en un rango razonable
+    if abs(tex_u) > 10 or abs(tex_v) > 10:
+        # Si las coordenadas UV son demasiado grandes, usar color por defecto
+        texture_color = [0.8, 0.8, 0.8]
+    elif material and material.diffuse_map:
+        texture_color = material.get_diffuse_color(tex_u, tex_v)
+    else:
+        # Color por defecto si no hay textura
+        texture_color = [0.8, 0.8, 0.8]
+    
     # Interpolar normales
     normal_x = u * A[5] + v * B[5] + w * C[5]
     normal_y = u * A[6] + v * B[6] + w * C[6]
     normal_z = u * A[7] + v * B[7] + w * C[7]
     
     normal = [normal_x, normal_y, normal_z]
-    
-    # Obtener color de la textura si hay material
-    if material and material.diffuse_map:
-        texture_color = material.get_diffuse_color(tex_u, tex_v)
-    else:
-        # Color por defecto si no hay textura
-        texture_color = [0.8, 0.8, 0.8]
     
     # Calcular iluminación básica
     intensity = np.dot(normal, -np.array(dirLight))

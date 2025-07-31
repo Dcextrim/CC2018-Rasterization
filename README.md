@@ -1,43 +1,52 @@
 # CC2018-Rasterization
 
-Un rasterizador 3D básico implementado en Python que puede cargar modelos OBJ y renderizarlos con triángulos rellenos de colores aleatorios.
+Un rasterizador 3D avanzado implementado en Python que puede cargar modelos OBJ con texturas y renderizarlos usando el pipeline gráfico completo con matrices MVP.
 
 ## Características
 
-- **Carga de modelos OBJ**: Soporte para cargar archivos .obj con vértices y caras
-- **Renderizado de triángulos rellenos**: Cada triángulo se dibuja con un color aleatorio único
-- **Transformaciones 3D**: Soporte completo para traslación, rotación y escalado
-- **Control interactivo**: Controles de teclado para manipular el modelo en tiempo real
+- **Carga de modelos OBJ**: Soporte para cargar archivos .obj con vértices, normales y coordenadas UV
+- **Sistema de texturas**: Soporte para texturas PNG y BMP con interpolación bilinear
+- **Pipeline gráfico completo**: Implementación de matrices Model, View, Projection y Viewport
+- **Sistema de cámara**: Cámara 3D con controles interactivos y proyección perspectiva/ortográfica
+- **Múltiples shaders**: Shaders de vértices y fragmentos personalizables
+- **Renderizado avanzado**: Z-buffer, iluminación, y múltiples tipos de primitivas
+- **Control interactivo**: Controles para modelo y cámara por separado
 - **Exportación BMP**: Genera archivos BMP de la imagen renderizada
-- **Múltiples tipos de primitivas**: Puntos, líneas y triángulos rellenos
 
 ## Archivos principales
 
 - `Rasterizer2025.py` - Archivo principal que ejecuta el rasterizador
-- `gl.py` - Biblioteca gráfica con funciones de renderizado
+- `gl.py` - Biblioteca gráfica con funciones de renderizado y matrices
+- `camera.py` - Sistema de cámara 3D con controles
 - `model.py` - Clase Model para representar objetos 3D
-- `lectorobj.py` - Lector de archivos OBJ
-- `shaders.py` - Shaders de vértices para transformaciones
+- `lectorobj.py` - Lector de archivos OBJ con soporte de texturas
+- `mtl_reader.py` - Lector de materiales MTL
+- `png_reader.py` - Lector de texturas PNG personalizado
+- `bmp_reader.py` - Lector de texturas BMP personalizado
+- `shaders.py` - Shaders de vértices y fragmentos
 - `BMP_Writer.py` - Generador de archivos BMP
 - `MathLib.py` - Biblioteca matemática para matrices de transformación
 
 ## Controles
 
-### Movimiento
+### Modelo (sin Shift)
 - **Flechas**: Mover el modelo (arriba, abajo, izquierda, derecha)
-
-### Rotación
+- **W/S**: Escalar el modelo (aumentar/disminuir)
 - **A/D**: Rotar en Z
 - **Q/E**: Rotar en X  
 - **Z/C**: Rotar en Y
 
-### Escalado
-- **W/S**: Escalar el modelo (aumentar/disminuir)
+### Cámara (con Shift presionado)
+- **Shift + W/S**: Mover cámara adelante/atrás
+- **Shift + A/D**: Mover cámara izquierda/derecha
+- **Shift + Q/E**: Mover cámara arriba/abajo
 
 ### Tipos de primitivas
 - **1**: Puntos
 - **2**: Líneas
-- **3**: Triángulos rellenos (por defecto)
+- **3**: Triángulos rellenos con colores aleatorios
+- **4**: Triángulos sólidos con iluminación
+- **5**: Triángulos con texturas
 
 ## Uso
 
