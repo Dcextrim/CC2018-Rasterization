@@ -12,7 +12,7 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
-- 1/2/3: Cambiar tipo (puntos/líneas/triángulos)
+- 1/2/3/4: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos)
 """
 
 
@@ -25,7 +25,7 @@ clock = pygame.time.Clock()
 rend = Renderer(screen)
 
 # Cargar modelo OBJ
-ruta_archivo = "obj/Deer.obj"
+ruta_archivo = "obj/cat.obj"
 lector = OBJReader(ruta_archivo)
 
 # Crear modelo y cargar vertices del archivo OBJ
@@ -55,6 +55,8 @@ while isRunning:
                 rend.primitiveType = LINES
             elif event.key == pygame.K_3: #Si apacho la tecla 3
                 rend.primitiveType = TRIANGLES
+            elif event.key == pygame.K_4: #Si apacho la tecla 4
+                rend.primitiveType = TRIANGLES_SOLID
 
     keys = pygame.key.get_pressed() #obtener las teclas presionadas
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha

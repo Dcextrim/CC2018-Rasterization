@@ -4,6 +4,7 @@ import random
 POINTS = 0
 LINES = 1
 TRIANGLES = 2
+TRIANGLES_SOLID = 3
 
 class Renderer(object):
     def __init__(self, screen):
@@ -26,12 +27,16 @@ class Renderer(object):
 
         self.activeModelMatrix = None
         self.activeVertexShader = None
+        self.activeFragmentShader = None
         
         # Colores aleatorios para cada triángulo (se generan una vez)
         self.triangleColors = []
         
         # Z-buffer para manejo de profundidad
         self.zBuffer = []
+        
+        # Luz direccional para shaders (dirección desde la superficie hacia la luz)
+        self.dirLight = [-0.5, -0.5, 1]  # Luz diagonal desde arriba y adelante
         
 
     def glClearColor(self, r, g, b):
@@ -247,7 +252,17 @@ class Renderer(object):
                         # Test de profundidad: solo dibujar si está más cerca
                         if z < self.zBuffer[x][y]:
                             self.zBuffer[x][y] = z
-                            self.glPoint(x, y, color)
+                            
+                            # Aplicar fragment shader si está disponible
+                            final_color = color
+                            if self.activeFragmentShader:
+                                final_color = self.activeFragmentShader(
+                                    verts=[A, B, C],
+                                    pixelColor=color,
+                                    dirLight=self.dirLight
+                                )
+                            
+                            self.glPoint(x, y, final_color)
 
     def glRender(self): #Dibuja el contenido
         for model in self.models:
@@ -282,6 +297,9 @@ class Renderer(object):
 
     def glDrawPrimitives(self, buffer, vertexOffset): #Depende de la primitiva es lo que se dibuja
         
+        # Resetear fragment shader por defecto
+        self.activeFragmentShader = None
+        
         if self.primitiveType == POINTS: 
             for i in range(0, len(buffer), vertexOffset):
                 x = buffer[i]
@@ -310,6 +328,45 @@ class Renderer(object):
                 color = self.triangleColors[triangle_index] if triangle_index < len(self.triangleColors) else [1, 1, 1]
                 self.glTriangle(A, B, C, color)
                 triangle_index += 1
+
+        elif self.primitiveType == TRIANGLES_SOLID: #Si dibujar triangulos de un solo color con flat shading
+            from shaders import flatShader
+            self.activeFragmentShader = flatShader
+            
+            solid_color = [0.8, 0.2, 0.6]  # Color base (rosa/magenta)
+            
+            for i in range(0, len(buffer), vertexOffset * 3):
+                # Extraer vértices del buffer
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                
+                # Si los vértices no tienen normales (solo tienen x,y,z), calcular la normal del triángulo
+                if len(A) == 3:
+                    # Calcular normal del triángulo usando producto cruz
+                    import numpy as np
+                    
+                    # Vectores del triángulo
+                    v1 = np.array([B[0] - A[0], B[1] - A[1], B[2] - A[2]])
+                    v2 = np.array([C[0] - A[0], C[1] - A[1], C[2] - A[2]])
+                    
+                    # Normal usando producto cruz
+                    normal = np.cross(v1, v2)
+                    
+                    # Normalizar el vector normal
+                    normal_length = np.linalg.norm(normal)
+                    if normal_length > 0:
+                        normal = normal / normal_length
+                    else:
+                        normal = np.array([0, 0, 1])  # Normal por defecto
+                    
+                    # Agregar normales a los vértices
+                    A.extend(normal.tolist())
+                    B.extend(normal.tolist())
+                    C.extend(normal.tolist())
+                
+                # Dibujar triángulo con shader
+                self.glTriangle(A, B, C, solid_color)
 
 
 def barycentricCoords(A, B, C, P):
