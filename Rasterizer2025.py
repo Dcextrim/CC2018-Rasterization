@@ -12,7 +12,7 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
-- 1/2/3/4/5: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura)
+- 1/2/3/4/5/6: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader)
 """
 
 
@@ -23,6 +23,9 @@ screen = pygame.display.set_mode((width, height), pygame.SCALED)
 clock = pygame.time.Clock()
 
 rend = Renderer(screen)
+
+# Variable para tiempo acumulado
+time_accumulator = 0.0
 
 # Cargar modelo OBJ con texturas
 ruta_archivo = "obj/Darunai.obj"
@@ -43,6 +46,10 @@ isRunning = True
 while isRunning:
 
     deltaTime = clock.tick(60)/1000.0
+    
+    # Actualizar tiempo acumulado para shaders
+    time_accumulator += deltaTime
+    rend.time = time_accumulator
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -59,6 +66,8 @@ while isRunning:
                 rend.primitiveType = TRIANGLES_SOLID
             elif event.key == pygame.K_5: #Si apacho la tecla 5
                 rend.primitiveType = TRIANGLES_TEXTURED
+            elif event.key == pygame.K_6: #Si apacho la tecla 6
+                rend.primitiveType = TRIANGLES_FIREFLY
 
     keys = pygame.key.get_pressed() #obtener las teclas presionadas
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha

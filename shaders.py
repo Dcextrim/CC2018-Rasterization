@@ -1,6 +1,8 @@
 #Archivo para la lista de shaders
 
 import numpy as np # importar numpy para operaciones matematicas
+import math
+import random
 
 def vertexShader(vertex, **kwargs):
     #Se lleva a cabo por vertice
@@ -195,5 +197,46 @@ def textureShader(**kwargs):
     
     # Clamp valores
     final_color = [max(0, min(1, c)) for c in final_color]
+    
+    return final_color
+
+def fireflyShader(**kwargs):
+    """
+    Shader que muestra un patron de lineas usando una textura de emisión
+    y variación senoidal en el tiempo.
+    """
+    A, B, C = kwargs["verts"]
+    barycentrics = kwargs.get("barycentrics", [1/3, 1/3, 1/3])
+    material = kwargs.get("material", None)
+    time = kwargs.get("time", 0)
+    
+    u, v, w = barycentrics
+    
+    # Interpolación UV
+    tex_u = u * A[3] + v * B[3] + w * C[3]
+    tex_v = u * A[4] + v * B[4] + w * C[4]
+
+    # Color base
+    if material and material.diffuse_map:
+        base_color = material.get_diffuse_color(tex_u, tex_v)
+    else:
+        base_color = [0.1, 0.1, 0.1]  # fondo oscuro
+
+    # Mapa de emisión
+    if material and hasattr(material, 'emission_map') and material.emission_map:
+        emission_color = material.emission_map.get_color(tex_u, tex_v)
+    else:
+        emission_color = [1.0, 1.0, 0.3]  # color cálido por defecto
+
+    # Parpadeo senoidal con offset aleatorio por tex coords
+    flicker = math.sin(time * 5 + tex_u * 10 + tex_v * 10)
+    flicker = max(0, flicker) ** 2  # Suavizar
+
+    # Aplicar emisión al color base
+    final_color = [
+        min(1, base_color[0] + emission_color[0] * flicker),
+        min(1, base_color[1] + emission_color[1] * flicker),
+        min(1, base_color[2] + emission_color[2] * flicker)
+    ]
     
     return final_color

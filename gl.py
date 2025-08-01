@@ -7,6 +7,7 @@ LINES = 1
 TRIANGLES = 2
 TRIANGLES_SOLID = 3
 TRIANGLES_TEXTURED = 4
+TRIANGLES_FIREFLY = 5
 
 class Renderer(object):
     def __init__(self, screen):
@@ -39,6 +40,9 @@ class Renderer(object):
         
         # Luz direccional para shaders (dirección desde la superficie hacia la luz)
         self.dirLight = [-0.5, -0.5, 1]  # Luz diagonal desde arriba y adelante
+        
+        # Tiempo para shaders animados
+        self.time = 0.0
         
 
     def glClearColor(self, r, g, b):
@@ -265,19 +269,9 @@ class Renderer(object):
                                 verts=[A, B, C],
                                 barycentrics=[u, v, w],
                                 material=material,
-                                dirLight=self.dirLight
+                                dirLight=self.dirLight,
+                                time=self.time
                             )
-                        
-                        self.glPoint(x, y, final_color)
-                if coords is not None:
-                    u, v, w = coords
-                    
-                    # Interpolar profundidad Z
-                    z = u * A[2] + v * B[2] + w * C[2]
-                    
-                    # Test de profundidad
-                    if z < self.zBuffer[x][y]:
-                        self.zBuffer[x][y] = z
                         
                         self.glPoint(x, y, final_color)
 
@@ -326,7 +320,8 @@ class Renderer(object):
                             final_color = self.activeFragmentShader(
                                 verts=[A, B, C],
                                 pixelColor=color,
-                                dirLight=self.dirLight
+                                dirLight=self.dirLight,
+                                time=self.time
                             )
                         
                         self.glPoint(x, y, final_color)
@@ -493,6 +488,35 @@ class Renderer(object):
                             break
                     
                     # Dibujar triángulo con textura
+                    self.glTriangleTextured(A, B, C, material)
+                
+                triangle_index += 1
+
+        elif self.primitiveType == TRIANGLES_FIREFLY: #Si dibujar triangulos con firefly shader
+            from shaders import fireflyShader
+            self.activeFragmentShader = fireflyShader
+            
+            triangle_index = 0
+            for i in range(0, len(buffer), vertexOffset * 3):
+                # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                
+                # Verificar que el triángulo no sea degenerado
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
+                
+                if cross_product_magnitude > 1e-6:
+                    # Obtener el material para este triángulo
+                    material = None
+                    for model in self.models:
+                        if hasattr(model, 'get_triangle_material'):
+                            material = model.get_triangle_material(triangle_index)
+                            break
+                    
+                    # Dibujar triángulo con firefly shader
                     self.glTriangleTextured(A, B, C, material)
                 
                 triangle_index += 1
