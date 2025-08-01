@@ -240,3 +240,92 @@ def fireflyShader(**kwargs):
     ]
     
     return final_color
+
+
+def hologramShader(**kwargs):
+    """
+    Shader de holograma avanzado que simula un efecto holográfico con:
+    - Líneas horizontales tipo glitch animadas
+    - Distorsión visual con interferencia
+    - Color azul brillante con bordes eléctricos
+    - Mezcla con textura original (40% holograma, 60% textura)
+    """
+    A, B, C = kwargs["verts"]
+    u, v, w = kwargs.get("barycentrics", [1/3, 1/3, 1/3])
+    time = kwargs.get("time", 0)
+    material = kwargs.get("material", None)
+
+    # Interpolar coordenadas UV
+    tex_u = u * A[3] + v * B[3] + w * C[3]
+    tex_v = u * A[4] + v * B[4] + w * C[4]
+
+    # Obtener color de textura original si existe
+    if material and material.diffuse_map:
+        texture_color = material.get_diffuse_color(tex_u, tex_v)
+    else:
+        texture_color = [0.7, 0.7, 0.7]  # Color base gris si no hay textura
+
+    # === EFECTO DE LÍNEAS HORIZONTALES GLITCH ===
+    # Líneas animadas que se mueven verticalmente
+    scan_lines = (tex_v * 25 + time * 8) % 1.0
+    line_pattern = int(scan_lines * 4) % 2  # Líneas más densas
+    
+    # Interferencia adicional con múltiples frecuencias
+    interference1 = math.sin((tex_v + time * 2) * 40) * 0.15
+    interference2 = math.sin((tex_v * 3 + time * 5) * 25) * 0.08
+    glitch_offset = interference1 + interference2
+
+    # === DISTORSIÓN HORIZONTAL ===
+    # Simula distorsión de señal holográfica
+    horizontal_distort = math.sin((tex_u + time) * 15) * 0.05
+    
+    # === COLORES DEL HOLOGRAMA ===
+    base_intensity = 0.3 + glitch_offset + horizontal_distort
+    
+    # Dos tonos de azul alternantes según las líneas
+    if line_pattern == 0:
+        # Azul brillante eléctrico
+        hologram_color = [
+            0.1 + abs(glitch_offset) * 0.3,  # R: Toque de blanco en los picos
+            0.4 + base_intensity,             # G: Verde-azul
+            0.9 + base_intensity * 0.5        # B: Azul dominante
+        ]
+    else:
+        # Azul más oscuro con toque cian
+        hologram_color = [
+            0.0,                              # R: Sin rojo
+            0.6 + base_intensity,             # G: Más verde (efecto cian)
+            0.8 + base_intensity * 0.3        # B: Azul intenso
+        ]
+
+    # === EFECTO DE BORDES ELÉCTRICOS ===
+    # Intensificar en los bordes de las líneas de escaneo
+    edge_factor = abs(scan_lines - 0.5) * 2  # 0 en el centro, 1 en los bordes
+    electric_boost = edge_factor * 0.4
+    
+    hologram_color[1] += electric_boost  # Intensificar verde para efecto eléctrico
+    hologram_color[2] += electric_boost * 0.5  # Intensificar azul
+
+    # === PULSACIÓN GENERAL ===
+    # Efecto de pulsación suave para simular energía del holograma
+    pulse = (math.sin(time * 3) + 1) * 0.5  # Normalizado entre 0 y 1
+    pulse_intensity = 0.8 + pulse * 0.2  # Entre 0.8 y 1.0
+
+    # Aplicar pulsación
+    hologram_color = [c * pulse_intensity for c in hologram_color]
+
+    # === MEZCLA CON TEXTURA ORIGINAL ===
+    # 40% holograma, 60% textura para mantener detalles visibles
+    hologram_weight = 0.4
+    texture_weight = 0.6
+    
+    final_color = [
+        hologram_color[0] * hologram_weight + texture_color[0] * texture_weight,
+        hologram_color[1] * hologram_weight + texture_color[1] * texture_weight,
+        hologram_color[2] * hologram_weight + texture_color[2] * texture_weight
+    ]
+
+    # Clamp valores para asegurar rango válido [0, 1]
+    final_color = [max(0, min(1, c)) for c in final_color]
+
+    return final_color

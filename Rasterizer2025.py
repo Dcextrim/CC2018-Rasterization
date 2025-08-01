@@ -12,7 +12,7 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
-- 1/2/3/4/5/6: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader)
+- 1/2/3/4/5/6/7: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader)
 """
 
 
@@ -68,6 +68,8 @@ while isRunning:
                 rend.primitiveType = TRIANGLES_TEXTURED
             elif event.key == pygame.K_6: #Si apacho la tecla 6
                 rend.primitiveType = TRIANGLES_FIREFLY
+            elif event.key == pygame.K_7: #Si apacho la tecla 7
+                rend.primitiveType = TRIANGLES_HOLOGRAM
 
     keys = pygame.key.get_pressed() #obtener las teclas presionadas
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha
