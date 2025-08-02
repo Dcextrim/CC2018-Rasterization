@@ -329,3 +329,128 @@ def hologramShader(**kwargs):
     final_color = [max(0, min(1, c)) for c in final_color]
 
     return final_color
+
+def dissolveShader(**kwargs):
+    """
+    Shader de disolución que simula desintegración del objeto con:
+    - Máscara de disolución usando ruido procedural
+    - Parámetro threshold animado por tiempo
+    - Bordes brillantes en área de disolución
+    - Preservación de textura original en partes no disueltas
+    - Efectos de chispas en los bordes
+    """
+    A, B, C = kwargs["verts"]
+    u, v, w = kwargs.get("barycentrics", [1/3, 1/3, 1/3])
+    time = kwargs.get("time", 0)
+    material = kwargs.get("material", None)
+    
+    # Interpolar coordenadas UV
+    tex_u = u * A[3] + v * B[3] + w * C[3]
+    tex_v = u * A[4] + v * B[4] + w * C[4]
+    
+    # === GENERACIÓN DE RUIDO PROCEDURAL ===
+    # Función de ruido basada en coordenadas UV y seno/coseno
+    def noise(x, y, scale=1.0):
+        # Combinar múltiples frecuencias para ruido más interesante
+        n1 = math.sin(x * 12.0 * scale + y * 8.0 * scale) * 0.5
+        n2 = math.sin(x * 23.0 * scale - y * 15.0 * scale) * 0.3
+        n3 = math.cos(x * 17.0 * scale + y * 21.0 * scale) * 0.2
+        return (n1 + n2 + n3 + 1.0) * 0.5  # Normalizar a [0, 1]
+    
+    # === MÁSCARA DE DISOLUCIÓN ===
+    # Generar patrón de ruido con múltiples escalas
+    noise_value = noise(tex_u, tex_v, 1.0) * 0.6 + noise(tex_u, tex_v, 2.5) * 0.4
+    
+    # Añadir variación vertical para disolución desde abajo
+    vertical_bias = tex_v  # 0 en la parte inferior, 1 en la superior
+    
+    # Combinar ruido con sesgo vertical
+    dissolve_mask = noise_value * 0.7 + vertical_bias * 0.3
+    
+    # === THRESHOLD ANIMADO ===
+    # El threshold se anima con el tiempo para crear disolución progresiva
+    base_threshold = (math.sin(time * 0.3) + 1.0) * 0.5  # Oscila entre 0 y 1 más lentamente
+    # Ajustar para que la disolución sea más gradual
+    threshold = base_threshold * 1.1 - 0.05  # Rango de -0.05 a 1.05
+    
+    # === DETECCIÓN DE BORDES ===
+    # Calcular distancia al borde de disolución
+    edge_distance = abs(dissolve_mask - threshold)
+    edge_width = 0.15  # Ancho del borde brillante
+    
+    # === DESCARTAR FRAGMENTOS DISUELTOS ===
+    if dissolve_mask < threshold:
+        # En un rasterizador real usaríamos 'discard'
+        # Aquí retornamos negro/transparente
+        return [0.0, 0.0, 0.0]
+    
+    # === OBTENER COLOR BASE DE TEXTURA ===
+    if material and material.diffuse_map:
+        base_color = material.get_diffuse_color(tex_u, tex_v)
+    else:
+        base_color = [0.8, 0.6, 0.4]  # Color base si no hay textura
+    
+    # === EFECTO DE BORDE BRILLANTE ===
+    edge_glow = [0.0, 0.0, 0.0]
+    
+    if edge_distance < edge_width:
+        # Intensidad del borde (más fuerte cerca del límite)
+        edge_intensity = 1.0 - (edge_distance / edge_width)
+        edge_intensity = edge_intensity ** 2  # Curva más dramática
+        
+        # === COLORES DEL BORDE (EFECTO DE FUEGO/ENERGÍA) ===
+        # Borde interior: amarillo/blanco caliente
+        # Borde exterior: naranja/rojo
+        inner_intensity = max(0, edge_intensity - 0.5) * 2.0
+        outer_intensity = min(1, edge_intensity * 2.0)
+        
+        # Color interno (centro del borde) - amarillo/blanco
+        inner_color = [1.0, 1.0, 0.8]  # Amarillo casi blanco
+        # Color externo (bordes del borde) - naranja/rojo
+        outer_color = [1.0, 0.3, 0.1]  # Naranja rojizo
+        
+        # Mezclar colores del borde
+        edge_glow = [
+            inner_color[0] * inner_intensity + outer_color[0] * outer_intensity,
+            inner_color[1] * inner_intensity + outer_color[1] * outer_intensity,
+            inner_color[2] * inner_intensity + outer_color[2] * outer_intensity
+        ]
+        
+        # === EFECTO DE CHISPAS (RUIDO EN EL BORDE) ===
+        # Añadir ruido aleatorio para simular chispas
+        spark_noise = noise(tex_u * 50 + time * 5, tex_v * 50 - time * 3, 1.0)
+        spark_intensity = edge_intensity * spark_noise
+        
+        if spark_intensity > 0.7:  # Solo chispas brillantes
+            spark_color = [1.0, 0.8, 0.2]  # Amarillo chispeante
+            edge_glow = [
+                min(1.0, edge_glow[0] + spark_color[0] * spark_intensity * 0.5),
+                min(1.0, edge_glow[1] + spark_color[1] * spark_intensity * 0.5),
+                min(1.0, edge_glow[2] + spark_color[2] * spark_intensity * 0.5)
+            ]
+    
+    # === COMBINAR COLORES ===
+    # El borde brillante se superpone a la textura base
+    final_color = [
+        min(1.0, base_color[0] + edge_glow[0]),
+        min(1.0, base_color[1] + edge_glow[1]),
+        min(1.0, base_color[2] + edge_glow[2])
+    ]
+    
+    # === EFECTO DE DESVANECIMIENTO CERCA DEL BORDE ===
+    # Las partes muy cerca del threshold se vuelven más transparentes
+    fade_distance = 0.05
+    if edge_distance < fade_distance and dissolve_mask > threshold:
+        fade_factor = edge_distance / fade_distance
+        # Mezclar con color más oscuro para efecto de desvanecimiento
+        dark_color = [c * 0.3 for c in base_color]
+        final_color = [
+            final_color[0] * fade_factor + dark_color[0] * (1 - fade_factor),
+            final_color[1] * fade_factor + dark_color[1] * (1 - fade_factor),
+            final_color[2] * fade_factor + dark_color[2] * (1 - fade_factor)
+        ]
+    
+    # Clamp valores finales
+    final_color = [max(0, min(1, c)) for c in final_color]
+    
+    return final_color
