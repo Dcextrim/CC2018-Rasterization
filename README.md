@@ -4,9 +4,15 @@
 
 Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment shaders creativos únicos para el Lab 4 de Gráficas por Computadora.
 
+## Objetivos del Lab 4
+
+- **Objetivo Principal**: Implementar shaders creativos únicos
+- **Puntuación**: 30 puntos por shader (máximo 120 puntos, se toman los mejores 4)
+- **Requisitos**: Efectos visuales creativos, complejidad matemática, animación temporal
+
 ## Fragment Shaders Implementados
 
-### 1. Firefly Shader (Tecla 6)
+### 1. Firefly Shader (6)
 **Características:**
 - Simulación de luciérnagas bioluminiscentes
 - Emisión de luz pulsante orgánica
@@ -20,21 +26,25 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 - Interpolación de colores cálidos
 - Animación basada en tiempo
 
-### 2. Hologram Shader (Tecla 7)
+![alt text](image.png)
+
+### 2. Hologram Shader (7)
 **Características:**
 - Efecto de holograma futurista
 - Líneas de interferencia animadas
-- Colores ciberpunk (cian, magenta, verde)
+- Colores cian, magenta, verde
 - Efectos de glitch y distorsión
 - Transparencia dinámica
 
 **Técnicas utilizadas:**
 - Patrones de interferencia con ondas sinusoidales
-- Mapeo de colores ciberpunk
+- Mapeo de colores cian, magenta, verde
 - Efectos de ruido para glitch
 - Modulación temporal de transparencia
 
-### 3. Dissolve Shader (Tecla 8)
+![alt text](image-1.png)
+
+### 3. Dissolve Shader (8)
 **Características:**
 - Efecto de desintegración procedural
 - Bordes brillantes en zonas de disolución
@@ -48,15 +58,30 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 - Detección de bordes para efectos de iluminación
 - Simulación de chispas con colores cálidos
 
-### 4. Crystal Shader (Tecla 9)
+![alt text](image-2.png)
+
+### 4. ASCII Shader (9)
 **Características:**
-- Cristal iridiscente con refracción
-- Dispersión cromática (separación RGB)
-- Reflexiones especulares dinámicas
-- Efectos de interferencia cuántica
-- Patrones de difracción en bordes
+- Conversión a arte ASCII con caracteres por densidad
+- Efecto de pixelado/cuadriculado de baja resolución
+- Mapeo de intensidad a caracteres ASCII
+- Animación con parpadeo y efectos de glitch
+- Simulación visual de patrones de caracteres
+- Mezcla con textura original desaturada
+- Iluminación basada en producto punto con normales
 
 **Técnicas utilizadas:**
+- Lista de caracteres ASCII ordenados por densidad [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@']
+- Cálculo de intensidad mediante dot product y brillo de textura
+- Mapeo de intensidad a índices de caracteres ASCII
+- Simulación de formas de caracteres con patrones procedurales
+- Efecto de baja resolución con división en bloques
+- Efectos de glitch aleatorio y parpadeo temporal
+- Mezcla con color base desaturado y tinte de terminal
+
+![alt text](AsciiShader.bmp)
+
+## Controles
 - Simulación de múltiples índices de refracción
 - Ley de Snell para cálculo de refracción
 - Estructura cristalina hexagonal procedural
@@ -81,21 +106,12 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 - **Tecla 6**: Firefly Shader
 - **Tecla 7**: Hologram Shader
 - **Tecla 8**: Dissolve Shader
-- **Tecla 9**: Crystal Shader
+- **Tecla 9**: ASCII Shader
 
 ## Ejecución
 
 ```bash
 python Rasterizer2025.py
-```
-
-## Scripts de Prueba
-
-### Pruebas Individuales
-```bash
-python test_firefly.py     # Prueba del Firefly Shader
-python test_dissolve.py    # Prueba del Dissolve Shader
-python test_crystal.py     # Prueba del Crystal Shader
 ```
 
 ## Estructura del Proyecto
@@ -109,8 +125,6 @@ CC2018-Rasterization/
 ├── lectorobj.py           # Parser de archivos OBJ
 ├── MathLib.py             # Operaciones matemáticas
 ├── BMP_Writer.py          # Exportación de imágenes
-├── test_*.py              # Scripts de prueba
-├── quick_demo.py          # Demostración rápida
 └── obj/                   # Modelos y texturas
     ├── Darunai.obj
     ├── Darunai.mtl
@@ -132,13 +146,7 @@ Cada shader recibe:
 - **Normalización**: Colores en rango [0,1] con clamp automático
 - **Complejidad Matemática**: Uso extensivo de funciones trigonométricas y algoritmos procedurales
 
-## Evaluación del Lab 4
 
-### Criterios Cumplidos
-- **Creatividad y Originalidad**: 4 efectos únicos e innovadores
-- **Complejidad Matemática**: Algoritmos avanzados y funciones complejas
-- **Calidad Visual**: Efectos visuales impactantes y animaciones fluidas
-- **Implementación Técnica**: Código bien estructurado y documentado
 
 
 ## Dependencias

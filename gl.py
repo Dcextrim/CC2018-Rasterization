@@ -10,6 +10,7 @@ TRIANGLES_TEXTURED = 4
 TRIANGLES_FIREFLY = 5
 TRIANGLES_HOLOGRAM = 6
 TRIANGLES_DISSOLVE = 7
+TRIANGLES_ASCII = 8
 
 class Renderer(object):
     def __init__(self, screen):
@@ -577,6 +578,35 @@ class Renderer(object):
                             break
                     
                     # Dibujar triángulo con dissolve shader
+                    self.glTriangleTextured(A, B, C, material)
+                
+                triangle_index += 1
+
+        elif self.primitiveType == TRIANGLES_ASCII: #Si dibujar triangulos con ascii shader
+            from shaders import asciiShader
+            self.activeFragmentShader = asciiShader
+            
+            triangle_index = 0
+            for i in range(0, len(buffer), vertexOffset * 3):
+                # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                
+                # Verificar que el triángulo no sea degenerado
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
+                
+                if cross_product_magnitude > 1e-6:
+                    # Obtener el material para este triángulo
+                    material = None
+                    for model in self.models:
+                        if hasattr(model, 'get_triangle_material'):
+                            material = model.get_triangle_material(triangle_index)
+                            break
+                    
+                    # Dibujar triángulo con ascii shader
                     self.glTriangleTextured(A, B, C, material)
                 
                 triangle_index += 1

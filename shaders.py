@@ -454,3 +454,257 @@ def dissolveShader(**kwargs):
     final_color = [max(0, min(1, c)) for c in final_color]
     
     return final_color
+
+
+def asciiShader(verts, barycentrics, **kwargs):
+    """
+    Shader que convierte la apariencia del objeto en una representación basada en caracteres ASCII.
+    
+    Características:
+    - Mapeo de intensidad a caracteres ASCII por densidad
+    - Efecto de pixelado/cuadriculado de baja resolución
+    - Simulación de texto ASCII usando valores de caracteres
+    - Animación con parpadeo y efectos de glitch
+    - Mezcla con textura original desaturada
+    - Iluminación basada en normales
+    - Soporte para materiales y texturas
+    
+    Args:
+        verts: Lista de vértices [A, B, C] con formato [x, y, z, u, v, nx, ny, nz]
+        barycentrics: Coordenadas baricéntricas [w0, w1, w2]
+        **kwargs: Parámetros opcionales (material, time, dirLight, etc.)
+    
+    Returns:
+        list: Color RGB [r, g, b] simulando caracteres ASCII
+    """
+    import math
+    import random
+    
+    # Extraer parámetros
+    material = kwargs.get('material', None)
+    time = kwargs.get('time', 0.0)
+    dirLight = kwargs.get('dirLight', [0, 0, 1])  # Luz direccional por defecto
+    
+    # Interpolar coordenadas UV
+    u = (verts[0][3] * barycentrics[0] + 
+         verts[1][3] * barycentrics[1] + 
+         verts[2][3] * barycentrics[2])
+    v = (verts[0][4] * barycentrics[0] + 
+         verts[1][4] * barycentrics[1] + 
+         verts[2][4] * barycentrics[2])
+    
+    # Interpolar normales
+    nx = (verts[0][5] * barycentrics[0] + 
+          verts[1][5] * barycentrics[1] + 
+          verts[2][5] * barycentrics[2])
+    ny = (verts[0][6] * barycentrics[0] + 
+          verts[1][6] * barycentrics[1] + 
+          verts[2][6] * barycentrics[2])
+    nz = (verts[0][7] * barycentrics[0] + 
+          verts[1][7] * barycentrics[1] + 
+          verts[2][7] * barycentrics[2])
+    
+    # Normalizar el vector normal
+    normal_length = math.sqrt(nx*nx + ny*ny + nz*nz)
+    if normal_length > 0:
+        nx /= normal_length
+        ny /= normal_length
+        nz /= normal_length
+    
+    # === CARACTERES ASCII ORDENADOS POR DENSIDAD ===
+    # De menos denso (espacios) a más denso (símbolos sólidos)
+    ascii_chars = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@']
+    ascii_values = []
+    
+    # Convertir caracteres a valores de intensidad normalizados
+    for char in ascii_chars:
+        # Usar el valor ASCII normalizado como intensidad
+        intensity = ord(char) / 255.0
+        ascii_values.append(intensity)
+    
+    # === OBTENER COLOR BASE ===
+    # Obtener color de la textura si está disponible
+    if material and material.diffuse_map:
+        base_color = material.get_diffuse_color(u, v)
+    else:
+        # Color base neutro para ASCII
+        base_color = [0.8, 0.8, 0.8]
+    
+    # === EFECTO DE BAJA RESOLUCIÓN (PIXELADO) ===
+    # Escala para el efecto cuadriculado
+    ascii_scale = 16.0  # Más alto = bloques más grandes
+    
+    # Dividir UV en bloques grandes
+    block_u = math.floor(u * ascii_scale) / ascii_scale
+    block_v = math.floor(v * ascii_scale) / ascii_scale
+    
+    # Usar las coordenadas del bloque para cálculos uniformes dentro del bloque
+    block_center_u = block_u + 0.5 / ascii_scale
+    block_center_v = block_v + 0.5 / ascii_scale
+    
+    # === CÁLCULO DE INTENSIDAD DE LUZ ===
+    # Calcular iluminación básica usando producto punto entre normal y luz
+    light_intensity = max(0.0, nx * dirLight[0] + ny * dirLight[1] + nz * dirLight[2])
+    
+    # Añadir luz ambiental
+    ambient_light = 0.3
+    total_light = light_intensity * 0.7 + ambient_light
+    
+    # Combinar con el brillo promedio del color base
+    color_brightness = (base_color[0] + base_color[1] + base_color[2]) / 3.0
+    
+    # Intensidad final combinando iluminación y color
+    final_intensity = (total_light * 0.6 + color_brightness * 0.4)
+    
+    # === EFECTOS DE ANIMACIÓN ===
+    # Parpadeo de caracteres
+    flicker_freq = 8.0
+    flicker = (math.sin(time * flicker_freq + block_u * 10.0 + block_v * 8.0) * 0.5 + 0.5)
+    flicker_intensity = 0.15  # Intensidad del parpadeo
+    
+    # Efecto de glitch aleatorio
+    glitch_seed = int((block_u * 1000 + block_v * 500 + time * 2.0) * 100) % 1000
+    random.seed(glitch_seed)
+    glitch_factor = 1.0
+    
+    # Glitch ocasional (5% de probabilidad)
+    if random.random() < 0.05:
+        glitch_factor = random.uniform(0.3, 1.5)
+        # Alternar caracteres durante glitch
+        final_intensity = random.uniform(0.0, 1.0)
+    
+    # Aplicar parpadeo
+    final_intensity = final_intensity * (1.0 + flicker * flicker_intensity) * glitch_factor
+    final_intensity = max(0.0, min(1.0, final_intensity))
+    
+    # === MAPEO A CARÁCTER ASCII ===
+    # Mapear intensidad al índice del carácter correspondiente
+    char_index = int(final_intensity * (len(ascii_chars) - 1))
+    char_index = max(0, min(len(ascii_chars) - 1, char_index))
+    
+    # Obtener el carácter y su valor de intensidad
+    selected_char = ascii_chars[char_index]
+    char_intensity = ascii_values[char_index]
+    
+    # === SIMULACIÓN VISUAL DEL CARÁCTER ===
+    # Usar el valor ASCII como base para la intensidad visual
+    
+    # Patrón dentro del bloque para simular la forma del carácter
+    # Posición relativa dentro del bloque (0-1)
+    in_block_u = (u * ascii_scale) % 1.0
+    in_block_v = (v * ascii_scale) % 1.0
+    
+    # Crear patrones diferentes según el carácter
+    char_pattern = 1.0
+    
+    if selected_char == ' ':
+        char_pattern = 0.1  # Muy tenue
+    elif selected_char == '.':
+        # Punto en el centro
+        center_dist = math.sqrt((in_block_u - 0.5)**2 + (in_block_v - 0.5)**2)
+        char_pattern = 0.8 if center_dist < 0.15 else 0.2
+    elif selected_char == ':':
+        # Dos puntos verticales
+        if abs(in_block_u - 0.5) < 0.1:
+            if (0.2 < in_block_v < 0.35) or (0.65 < in_block_v < 0.8):
+                char_pattern = 0.9
+            else:
+                char_pattern = 0.3
+        else:
+            char_pattern = 0.2
+    elif selected_char == '-':
+        # Línea horizontal
+        if abs(in_block_v - 0.5) < 0.1:
+            char_pattern = 0.9
+        else:
+            char_pattern = 0.3
+    elif selected_char == '=':
+        # Dos líneas horizontales
+        if abs(in_block_v - 0.35) < 0.08 or abs(in_block_v - 0.65) < 0.08:
+            char_pattern = 0.9
+        else:
+            char_pattern = 0.3
+    elif selected_char == '+':
+        # Cruz
+        if abs(in_block_v - 0.5) < 0.1 or abs(in_block_u - 0.5) < 0.1:
+            char_pattern = 0.9
+        else:
+            char_pattern = 0.4
+    elif selected_char == '*':
+        # Asterisco (cruz + diagonales)
+        center_u = abs(in_block_u - 0.5)
+        center_v = abs(in_block_v - 0.5)
+        is_cross = center_v < 0.1 or center_u < 0.1
+        is_diagonal = abs(center_u - center_v) < 0.1 or abs(center_u + center_v - 1.0) < 0.1
+        
+        if (is_cross or is_diagonal) and (center_u < 0.4 and center_v < 0.4):
+            char_pattern = 0.95
+        else:
+            char_pattern = 0.4
+    elif selected_char == '#':
+        # Cuadrícula densa
+        grid_u = in_block_u * 4.0
+        grid_v = in_block_v * 4.0
+        if (grid_u % 1.0 < 0.3) or (grid_v % 1.0 < 0.3):
+            char_pattern = 0.95
+        else:
+            char_pattern = 0.6
+    elif selected_char == '%':
+        # Patrón complejo
+        dot1 = math.sqrt((in_block_u - 0.2)**2 + (in_block_v - 0.2)**2) < 0.1
+        dot2 = math.sqrt((in_block_u - 0.8)**2 + (in_block_v - 0.8)**2) < 0.1
+        line = abs((in_block_u - in_block_v)) < 0.05
+        
+        if dot1 or dot2 or line:
+            char_pattern = 0.95
+        else:
+            char_pattern = 0.5
+    elif selected_char == '@':
+        # Casi sólido con variación
+        noise = (math.sin(in_block_u * 20.0) + math.cos(in_block_v * 15.0)) * 0.1
+        char_pattern = 0.9 + noise
+    
+    # === COLORIZACIÓN ===
+    # Crear color ASCII basado en el patrón del carácter
+    ascii_color = [char_pattern, char_pattern, char_pattern]
+    
+    # Añadir matiz del color original desaturado
+    desaturated_color = [
+        base_color[0] * 0.3 + 0.7 * color_brightness,
+        base_color[1] * 0.3 + 0.7 * color_brightness,
+        base_color[2] * 0.3 + 0.7 * color_brightness
+    ]
+    
+    # Mezclar color ASCII con color desaturado
+    mix_factor = 0.7  # Más peso al efecto ASCII
+    final_color = [
+        ascii_color[0] * mix_factor + desaturated_color[0] * (1 - mix_factor),
+        ascii_color[1] * mix_factor + desaturated_color[1] * (1 - mix_factor),
+        ascii_color[2] * mix_factor + desaturated_color[2] * (1 - mix_factor)
+    ]
+    
+    # === EFECTOS ADICIONALES ===
+    # Simular el contraste típico de arte ASCII
+    contrast = 1.3
+    for i in range(3):
+        final_color[i] = ((final_color[i] - 0.5) * contrast + 0.5)
+    
+    # Efecto de terminal (ligeramente verdoso)
+    terminal_tint = [0.9, 1.0, 0.9]
+    for i in range(3):
+        final_color[i] *= terminal_tint[i]
+    
+    # Añadir un poco de ruido para simular imperfecciones de terminal
+    noise_intensity = 0.05
+    noise_seed = int((u * 1000 + v * 500 + time * 50) * 100) % 1000
+    random.seed(noise_seed)
+    noise = (random.random() - 0.5) * noise_intensity
+    
+    for i in range(3):
+        final_color[i] += noise
+    
+    # === NORMALIZACIÓN FINAL ===
+    # Asegurar que los valores estén en rango [0,1]
+    final_color = [max(0.0, min(1.0, c)) for c in final_color]
+    
+    return final_color

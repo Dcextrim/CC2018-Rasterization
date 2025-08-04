@@ -12,7 +12,7 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
-- 1/2/3/4/5/6/7/8: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader)
+- 1/2/3/4/5/6/7/8/9: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader/ascii shader)
 """
 
 
@@ -33,8 +33,8 @@ lector = OBJReader(ruta_archivo)
 
 # Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
 Model = Model()
-Model.load_with_textures(lector)  # Usar el nuevo método con texturas
-Model.vertexShader = vertexShaderWithTexture  # Usar el shader que soporta texturas
+Model.load_with_textures(lector)
+Model.vertexShader = vertexShaderWithTexture
 
 # Centrar y escalar el modelo automáticamente
 Model.centerAndScale(width, height)
@@ -55,7 +55,7 @@ while isRunning:
         if event.type == pygame.QUIT:
             isRunning = False
 
-        elif event.type == pygame.KEYDOWN: #Por si apacho una tecla
+        elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_1: #Si apacho la tecla 1
                 rend.primitiveType = POINTS
             elif event.key == pygame.K_2: #Si apacho la tecla 2
@@ -72,8 +72,10 @@ while isRunning:
                 rend.primitiveType = TRIANGLES_HOLOGRAM
             elif event.key == pygame.K_8: #Si apacho la tecla 8
                 rend.primitiveType = TRIANGLES_DISSOLVE
+            elif event.key == pygame.K_9: #Si apacho la tecla 9
+                rend.primitiveType = TRIANGLES_ASCII
 
-    keys = pygame.key.get_pressed() #obtener las teclas presionadas
+    keys = pygame.key.get_pressed()
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha
         Model.translation[0] += 10 * deltaTime #mover el modelo a la derecha
     if keys[pygame.K_LEFT]: #Si presiono la flecha izquierda
