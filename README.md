@@ -79,7 +79,7 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 - Efectos de glitch aleatorio y parpadeo temporal
 - Mezcla con color base desaturado y tinte de terminal
 
-![alt text](AsciiShader.bmp)
+![alt text](image-3.png)
 
 ## Controles
 - Simulación de múltiples índices de refracción
