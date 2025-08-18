@@ -4,6 +4,8 @@ from model import *
 from shaders import *
 from BMP_Writer import GenerateBMP
 from lectorobj import OBJReader
+from coordinate_manager import CoordinateManager
+from model_positions import apply_model_positions
 
 """
 CONTROLES:
@@ -14,7 +16,10 @@ CONTROLES:
 - Z/C: Rotar en Y
 - 1/2/3/4/5/6/7/8/9: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader/ascii shader)
 - B: Alternar imagen de fondo
-- TAB: Cambiar entre modelo 1 y modelo 2
+- TAB: Cambiar entre modelo 1, 2, 3 y 4 (ciclo)
+- P: Mostrar coordenadas del modelo activo
+- R: Resetear modelo activo a posición inicial
+- G: Guardar coordenadas actuales en archivos de configuración
 """
 
 
@@ -44,12 +49,6 @@ Model1 = Model()
 Model1.load_with_textures(lector1)
 Model1.vertexShader = vertexShaderWithTexture
 
-# Centrar y escalar el primer modelo automáticamente
-Model1.centerAndScale(width, height)
-# Posicionar el primer modelo en el centro-izquierda
-Model1.translation[0] = -4.0
-Model1.translation[1] = 0.0
-
 # Cargar segundo modelo OBJ con texturas (ChainChomp)
 ruta_archivo2 = "obj/ChainChomp/ChainChomp.obj"
 lector2 = OBJReader(ruta_archivo2)
@@ -59,27 +58,61 @@ Model2 = Model()
 Model2.load_with_textures(lector2)
 Model2.vertexShader = vertexShaderWithTexture
 
-# Centrar y escalar el segundo modelo automáticamente
-Model2.centerAndScale(width, height)
-# Posicionar el segundo modelo en el centro-derecha y más arriba
-Model2.translation[0] = 4.0
-Model2.translation[1] = 2.0
-# Hacer el segundo modelo mucho más pequeño para que se vea claramente
-Model2.scale = [s * 0.3 for s in Model2.scale]
+# Cargar tercer modelo OBJ con texturas (Darunai)
+ruta_archivo3 = "obj/Darunai/Darunai.obj"
+lector3 = OBJReader(ruta_archivo3)
 
-# Agregar ambos modelos al renderer
+# Crear tercer modelo
+Model3 = Model()
+Model3.load_with_textures(lector3)
+Model3.vertexShader = vertexShaderWithTexture
+
+# Cargar cuarto modelo OBJ con texturas (KoopaTroopa)
+ruta_archivo4 = "obj/KoopaTroopa/Koopa.obj"
+lector4 = OBJReader(ruta_archivo4)
+
+# Crear cuarto modelo
+Model4 = Model()
+Model4.load_with_textures(lector4)
+Model4.vertexShader = vertexShaderWithTexture
+
+# Centrar y escalar todos los modelos automáticamente
+Model1.centerAndScale(width, height)
+Model2.centerAndScale(width, height)
+Model3.centerAndScale(width, height)
+Model4.centerAndScale(width, height)
+
+# Aplicar las posiciones predefinidas desde el archivo de configuración
+apply_model_positions(Model1, Model2, Model3, Model4)
+
+# Agregar todos los modelos al renderer
 rend.models.append(Model1)
 rend.models.append(Model2)
+rend.models.append(Model3)
+rend.models.append(Model4)
+
+# Inicializar el sistema de coordenadas
+coord_manager = CoordinateManager()
+coord_manager.register_model(Model1, "Plataforma (BowserStadium1)", "Model1")
+coord_manager.register_model(Model2, "ChainChomp", "Model2")
+coord_manager.register_model(Model3, "Darunai", "Model3")
+coord_manager.register_model(Model4, "KoopaTroopa", "Model4")
 
 # Variable para controlar qué modelo está activo para los controles
-active_model = 0  # 0 para Model1, 1 para Model2
+active_model = 0  # 0 para Model1, 1 para Model2, 2 para Model3, 3 para Model4
 
 print("=== MODELOS CARGADOS ===")
 print("Modelo 1: Plataforma (BowserStadium1)")
 print("Modelo 2: ChainChomp")
+print("Modelo 3: Darunai")
+print("Modelo 4: KoopaTroopa")
 print("Modelo activo: Plataforma (Modelo 1)")
 print("Usa TAB para cambiar entre modelos")
+print("Usa P para ver coordenadas, G para guardarlas, R para resetear")
 print("========================")
+
+# Mostrar coordenadas iniciales
+coord_manager.print_all_coordinates()
 
 
 isRunning = True
@@ -124,11 +157,19 @@ while isRunning:
                     rend.backgroundPixels = None
                     print("Imagen de fondo desactivada")
             elif event.key == pygame.K_TAB: #Si apacho la tecla TAB - cambiar modelo activo
-                active_model = 1 - active_model  # Alterna entre 0 y 1
-                if active_model == 0:
-                    print("Modelo activo: Plataforma (Modelo 1)")
-                else:
-                    print("Modelo activo: ChainChomp (Modelo 2)")
+                active_model = (active_model + 1) % 4  # Cicla entre 0, 1, 2, 3
+                model_names = ["Plataforma (Modelo 1)", "ChainChomp (Modelo 2)", "Darunai (Modelo 3)", "KoopaTroopa (Modelo 4)"]
+                print(f"Modelo activo: {model_names[active_model]}")
+            elif event.key == pygame.K_p: #Si apacho la tecla P - mostrar coordenadas
+                model_ids = ["Model1", "Model2", "Model3", "Model4"]
+                model_id = model_ids[active_model]
+                coord_manager.print_model_coordinates(model_id)
+            elif event.key == pygame.K_g: #Si apacho la tecla G - guardar coordenadas
+                coord_manager.save_all_configs()
+            elif event.key == pygame.K_r: #Si apacho la tecla R - resetear modelo
+                model_ids = ["Model1", "Model2", "Model3", "Model4"]
+                model_id = model_ids[active_model]
+                coord_manager.reset_model_to_initial(model_id)
 
     keys = pygame.key.get_pressed()
     
