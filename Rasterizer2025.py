@@ -13,6 +13,7 @@ CONTROLES:
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
 - 1/2/3/4/5/6/7/8/9: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader/ascii shader)
+- B: Alternar imagen de fondo
 """
 
 
@@ -24,11 +25,17 @@ clock = pygame.time.Clock()
 
 rend = Renderer(screen)
 
+# Cargar imagen de fondo
+rend.loadBackgroundImage("Fondo/fondo.jpg")
+
+# Variable para controlar si la imagen de fondo está activa
+background_enabled = True
+
 # Variable para tiempo acumulado
 time_accumulator = 0.0
 
 # Cargar modelo OBJ con texturas
-ruta_archivo = "obj/Darunai.obj"
+ruta_archivo = "obj/Plataforma/BowserStadium1.obj"
 lector = OBJReader(ruta_archivo)
 
 # Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
@@ -36,8 +43,10 @@ Model = Model()
 Model.load_with_textures(lector)
 Model.vertexShader = vertexShaderWithTexture
 
+
 # Centrar y escalar el modelo automáticamente
 Model.centerAndScale(width, height)
+
 
 rend.models.append(Model)
 
@@ -74,6 +83,15 @@ while isRunning:
                 rend.primitiveType = TRIANGLES_DISSOLVE
             elif event.key == pygame.K_9: #Si apacho la tecla 9
                 rend.primitiveType = TRIANGLES_ASCII
+            elif event.key == pygame.K_b: #Si apacho la tecla B - alternar fondo
+                background_enabled = not background_enabled
+                if background_enabled:
+                    rend.loadBackgroundImage("Fondo/fondo.jpg")
+                    print("Imagen de fondo activada")
+                else:
+                    rend.backgroundImage = None
+                    rend.backgroundPixels = None
+                    print("Imagen de fondo desactivada")
 
     keys = pygame.key.get_pressed()
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha

@@ -1,6 +1,7 @@
 #Graphics Library (gl.py)
 import random
 import numpy as np
+import pygame
 
 POINTS = 0
 LINES = 1
@@ -23,6 +24,10 @@ class Renderer(object):
         self.glColor(1, 1, 1)
         # Configura el color de fondo por defecto (negro)
         self.glClearColor(0, 0, 0)
+
+        # Imagen de fondo (inicializar antes de glClear)
+        self.backgroundImage = None
+        self.backgroundPixels = None
 
         # Limpia la pantalla con el color de fondo
         self.glClear()
@@ -47,6 +52,31 @@ class Renderer(object):
         # Tiempo para shaders animados
         self.time = 0.0
         
+    def loadBackgroundImage(self, imagePath):
+        """Carga una imagen de fondo desde un archivo"""
+        try:
+            # Cargar la imagen usando pygame
+            self.backgroundImage = pygame.image.load(imagePath)
+            # Escalar la imagen para que coincida con las dimensiones de la pantalla
+            self.backgroundImage = pygame.transform.scale(self.backgroundImage, (self.width, self.height))
+            
+            # Extraer los píxeles de la imagen para el frameBuffer
+            self.backgroundPixels = []
+            for y in range(self.height):
+                row = []
+                for x in range(self.width):
+                    color = self.backgroundImage.get_at((x, y))
+                    # Convertir de 0-255 a 0-1 para el frameBuffer
+                    normalized_color = [color.r / 255.0, color.g / 255.0, color.b / 255.0]
+                    row.append(normalized_color)
+                self.backgroundPixels.append(row)
+            
+            print(f"Imagen de fondo cargada: {imagePath}")
+            return True
+        except Exception as e:
+            print(f"Error al cargar imagen de fondo: {e}")
+            return False
+        
 
     def glClearColor(self, r, g, b):
         # Asegura que los valores estén entre 0 y 1
@@ -67,15 +97,24 @@ class Renderer(object):
         self.currColor = [r, g, b]
 
     def glClear(self):
-        # Convierte el color de 0-1 a 0-255 para Pygame
-        color = [int(i * 255) for i in self.clearColor]
-        # Llena toda la pantalla con el color de fondo
-        self.screen.fill(color)
+        # Si hay una imagen de fondo, la dibuja
+        if self.backgroundImage is not None and self.backgroundPixels is not None:
+            # Dibuja la imagen de fondo en pygame
+            self.screen.blit(self.backgroundImage, (0, 0))
+            
+            # Inicializa el frameBuffer con los píxeles de la imagen de fondo
+            self.frameBuffer = [[self.backgroundPixels[y][x] for y in range(self.height)] 
+                               for x in range(self.width)]
+        else:
+            # Comportamiento original: color sólido
+            # Convierte el color de 0-1 a 0-255 para Pygame
+            color = [int(i * 255) for i in self.clearColor]
+            # Llena toda la pantalla con el color de fondo
+            self.screen.fill(color)
 
-        # Inicializa el frameBuffer (matriz que almacena el color de cada pixel)
-        # Se usa para exportar a BMP posteriormente
-        self.frameBuffer = [[self.clearColor for y in range(self.height)] 
-                            for x in range(self.width)]
+            # Inicializa el frameBuffer con el color de limpieza
+            self.frameBuffer = [[self.clearColor for y in range(self.height)] 
+                               for x in range(self.width)]
         
         # Inicializa el Z-buffer con valores muy grandes (lejos)
         self.zBuffer = [[float('inf') for y in range(self.height)] 
