@@ -39,6 +39,7 @@ class Renderer(object):
         self.activeModelMatrix = None
         self.activeVertexShader = None
         self.activeFragmentShader = None
+        self.activeModel = None  # Modelo actualmente siendo renderizado
         
         # Colores aleatorios para cada triángulo (se generan una vez)
         self.triangleColors = []
@@ -373,6 +374,7 @@ class Renderer(object):
 
             self.activeModelMatrix = model.GetModelMatrix() #Obtener la matriz del modelo
             self.activeVertexShader = model.vertexShader #Obtener el shader de vertices
+            self.activeModel = model  # Mantener referencia al modelo actual
 
             vertexBuffer = []
 
@@ -420,6 +422,9 @@ class Renderer(object):
         # Resetear fragment shader por defecto
         self.activeFragmentShader = None
         
+        # Reiniciar el índice de triángulo para cada modelo
+        triangle_index = 0
+        
         if self.primitiveType == POINTS: 
             for i in range(0, len(buffer), vertexOffset):
                 x = buffer[i]
@@ -438,7 +443,6 @@ class Renderer(object):
                     self.glLine((x0, y0), (x1, y1))
 
         elif self.primitiveType == TRIANGLES: #Si dibujar triangulos
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
                 B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
@@ -509,7 +513,6 @@ class Renderer(object):
             from shaders import textureShader
             self.activeFragmentShader = textureShader
             
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
@@ -522,12 +525,10 @@ class Renderer(object):
                 cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
                 if cross_product_magnitude > 1e-6:
-                    # Obtener el material para este triángulo
+                    # Obtener el material para este triángulo del modelo activo
                     material = None
-                    for model in self.models:
-                        if hasattr(model, 'get_triangle_material'):
-                            material = model.get_triangle_material(triangle_index)
-                            break
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con textura
                     self.glTriangleTextured(A, B, C, material)
@@ -538,7 +539,6 @@ class Renderer(object):
             from shaders import fireflyShader
             self.activeFragmentShader = fireflyShader
             
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
@@ -551,12 +551,10 @@ class Renderer(object):
                 cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
                 if cross_product_magnitude > 1e-6:
-                    # Obtener el material para este triángulo
+                    # Obtener el material para este triángulo del modelo activo
                     material = None
-                    for model in self.models:
-                        if hasattr(model, 'get_triangle_material'):
-                            material = model.get_triangle_material(triangle_index)
-                            break
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con firefly shader
                     self.glTriangleTextured(A, B, C, material)
@@ -567,7 +565,6 @@ class Renderer(object):
             from shaders import hologramShader
             self.activeFragmentShader = hologramShader
             
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
@@ -580,12 +577,10 @@ class Renderer(object):
                 cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
                 if cross_product_magnitude > 1e-6:
-                    # Obtener el material para este triángulo
+                    # Obtener el material para este triángulo del modelo activo
                     material = None
-                    for model in self.models:
-                        if hasattr(model, 'get_triangle_material'):
-                            material = model.get_triangle_material(triangle_index)
-                            break
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con hologram shader
                     self.glTriangleTextured(A, B, C, material)
@@ -596,7 +591,6 @@ class Renderer(object):
             from shaders import dissolveShader
             self.activeFragmentShader = dissolveShader
             
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
@@ -609,12 +603,10 @@ class Renderer(object):
                 cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
                 if cross_product_magnitude > 1e-6:
-                    # Obtener el material para este triángulo
+                    # Obtener el material para este triángulo del modelo activo
                     material = None
-                    for model in self.models:
-                        if hasattr(model, 'get_triangle_material'):
-                            material = model.get_triangle_material(triangle_index)
-                            break
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con dissolve shader
                     self.glTriangleTextured(A, B, C, material)
@@ -625,7 +617,6 @@ class Renderer(object):
             from shaders import asciiShader
             self.activeFragmentShader = asciiShader
             
-            triangle_index = 0
             for i in range(0, len(buffer), vertexOffset * 3):
                 # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
                 A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
@@ -638,12 +629,10 @@ class Renderer(object):
                 cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
                 
                 if cross_product_magnitude > 1e-6:
-                    # Obtener el material para este triángulo
+                    # Obtener el material para este triángulo del modelo activo
                     material = None
-                    for model in self.models:
-                        if hasattr(model, 'get_triangle_material'):
-                            material = model.get_triangle_material(triangle_index)
-                            break
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con ascii shader
                     self.glTriangleTextured(A, B, C, material)

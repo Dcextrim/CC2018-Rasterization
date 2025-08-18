@@ -7,13 +7,14 @@ from lectorobj import OBJReader
 
 """
 CONTROLES:
-- Flechas: Mover el modelo (arriba, abajo, izquierda, derecha)
-- W/S: Escalar el modelo (aumentar/disminuir)
+- Flechas: Mover el modelo activo (arriba, abajo, izquierda, derecha)
+- W/S: Escalar el modelo activo (aumentar/disminuir)
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
 - 1/2/3/4/5/6/7/8/9: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader/ascii shader)
 - B: Alternar imagen de fondo
+- TAB: Cambiar entre modelo 1 y modelo 2
 """
 
 
@@ -34,21 +35,51 @@ background_enabled = True
 # Variable para tiempo acumulado
 time_accumulator = 0.0
 
-# Cargar modelo OBJ con texturas
-ruta_archivo = "obj/Plataforma/BowserStadium1.obj"
-lector = OBJReader(ruta_archivo)
+# Cargar primer modelo OBJ con texturas (Plataforma)
+ruta_archivo1 = "obj/Plataforma/BowserStadium1.obj"
+lector1 = OBJReader(ruta_archivo1)
 
-# Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
-Model = Model()
-Model.load_with_textures(lector)
-Model.vertexShader = vertexShaderWithTexture
+# Crear primer modelo
+Model1 = Model()
+Model1.load_with_textures(lector1)
+Model1.vertexShader = vertexShaderWithTexture
 
+# Centrar y escalar el primer modelo automáticamente
+Model1.centerAndScale(width, height)
+# Posicionar el primer modelo en el centro-izquierda
+Model1.translation[0] = -4.0
+Model1.translation[1] = 0.0
 
-# Centrar y escalar el modelo automáticamente
-Model.centerAndScale(width, height)
+# Cargar segundo modelo OBJ con texturas (ChainChomp)
+ruta_archivo2 = "obj/ChainChomp/ChainChomp.obj"
+lector2 = OBJReader(ruta_archivo2)
 
+# Crear segundo modelo
+Model2 = Model()
+Model2.load_with_textures(lector2)
+Model2.vertexShader = vertexShaderWithTexture
 
-rend.models.append(Model)
+# Centrar y escalar el segundo modelo automáticamente
+Model2.centerAndScale(width, height)
+# Posicionar el segundo modelo en el centro-derecha y más arriba
+Model2.translation[0] = 4.0
+Model2.translation[1] = 2.0
+# Hacer el segundo modelo mucho más pequeño para que se vea claramente
+Model2.scale = [s * 0.3 for s in Model2.scale]
+
+# Agregar ambos modelos al renderer
+rend.models.append(Model1)
+rend.models.append(Model2)
+
+# Variable para controlar qué modelo está activo para los controles
+active_model = 0  # 0 para Model1, 1 para Model2
+
+print("=== MODELOS CARGADOS ===")
+print("Modelo 1: Plataforma (BowserStadium1)")
+print("Modelo 2: ChainChomp")
+print("Modelo activo: Plataforma (Modelo 1)")
+print("Usa TAB para cambiar entre modelos")
+print("========================")
 
 
 isRunning = True
@@ -92,39 +123,48 @@ while isRunning:
                     rend.backgroundImage = None
                     rend.backgroundPixels = None
                     print("Imagen de fondo desactivada")
+            elif event.key == pygame.K_TAB: #Si apacho la tecla TAB - cambiar modelo activo
+                active_model = 1 - active_model  # Alterna entre 0 y 1
+                if active_model == 0:
+                    print("Modelo activo: Plataforma (Modelo 1)")
+                else:
+                    print("Modelo activo: ChainChomp (Modelo 2)")
 
     keys = pygame.key.get_pressed()
+    
+    # Seleccionar el modelo activo
+    current_model = rend.models[active_model]
+    
     if keys[pygame.K_RIGHT]: #Si presiono la flecha derecha
-        Model.translation[0] += 10 * deltaTime #mover el modelo a la derecha
+        current_model.translation[0] += 10 * deltaTime #mover el modelo a la derecha
     if keys[pygame.K_LEFT]: #Si presiono la flecha izquierda
-        Model.translation[0] -= 10 * deltaTime #mover el modelo a la izquierda
+        current_model.translation[0] -= 10 * deltaTime #mover el modelo a la izquierda
     if keys[pygame.K_UP]: #Si presiono la flecha arriba
-        Model.translation[1] += 10 * deltaTime #mover el modelo hacia
+        current_model.translation[1] += 10 * deltaTime #mover el modelo hacia arriba
     if keys[pygame.K_DOWN]: #Si presiono la flecha abajo
-        Model.translation[1] -= 10 * deltaTime #mover el modelo hacia abajo
-
+        current_model.translation[1] -= 10 * deltaTime #mover el modelo hacia abajo
 
     if keys[pygame.K_d]: 
-        Model.rotation[2] += 20 * deltaTime #rotar el modelo en Z (roll)
+        current_model.rotation[2] += 20 * deltaTime #rotar el modelo en Z (roll)
     if keys[pygame.K_a]: 
-        Model.rotation[2] -= 20 * deltaTime #rotar el modelo en Z (roll) hacia la izquierda
+        current_model.rotation[2] -= 20 * deltaTime #rotar el modelo en Z (roll) hacia la izquierda
     
     # Rotación en X (pitch)
     if keys[pygame.K_q]: 
-        Model.rotation[0] += 20 * deltaTime #rotar el modelo en X hacia arriba
+        current_model.rotation[0] += 20 * deltaTime #rotar el modelo en X hacia arriba
     if keys[pygame.K_e]: 
-        Model.rotation[0] -= 20 * deltaTime #rotar el modelo en X hacia abajo
+        current_model.rotation[0] -= 20 * deltaTime #rotar el modelo en X hacia abajo
     
     # Rotación en Y (yaw)
     if keys[pygame.K_z]: 
-        Model.rotation[1] += 20 * deltaTime #rotar el modelo en Y hacia la derecha
+        current_model.rotation[1] += 20 * deltaTime #rotar el modelo en Y hacia la derecha
     if keys[pygame.K_c]: 
-        Model.rotation[1] -= 20 * deltaTime #rotar el modelo en Y hacia la izquierda
+        current_model.rotation[1] -= 20 * deltaTime #rotar el modelo en Y hacia la izquierda
     
     if keys[pygame.K_w]: 
-        Model.scale = [(i + deltaTime) for i in Model.scale] #aumentar el modelo
+        current_model.scale = [(i + deltaTime) for i in current_model.scale] #aumentar el modelo
     if keys[pygame.K_s]:
-        Model.scale = [(i - deltaTime) for i in Model.scale] #disminuir el modelo
+        current_model.scale = [(i - deltaTime) for i in current_model.scale] #disminuir el modelo
 
     rend.glClear()
     rend.glRender() 
