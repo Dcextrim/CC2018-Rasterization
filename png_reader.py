@@ -1,4 +1,4 @@
-# PNG Reader - Lector de archivos PNG sin librerías externas
+# PNG Reader - Lector de archivos PNG
 import struct
 import zlib
 import array

@@ -1,5 +1,4 @@
-# Coordenadas guardadas automáticamente
-# Copia estos valores a tu código para usarlos como posiciones iniciales
+# Coordenadas guardadas automaticamente
 
 # Plataforma (BowserStadium1)
 Model1.translation = [592.62, 101.79, 2.81]
