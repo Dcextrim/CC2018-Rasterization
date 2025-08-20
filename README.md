@@ -1,16 +1,43 @@
-# Rasterizador 3D - Lab 4: Fragment Shaders Creativos
+# Rasterizador 3D - Proyecto Final
 
 ## Descripción del Proyecto
 
-Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment shaders creativos únicos para el Lab 4 de Gráficas por Computadora.
+Este proyecto implementa un rasterizador 3D completo desde cero en Python que demuestra los conocimientos adquiridos durante la primera mitad del curso de Gráficas por Computadora.
 
-## Objetivos del Lab 4
+## Objetivos del Proyecto
 
-- **Objetivo Principal**: Implementar shaders creativos únicos
-- **Puntuación**: 30 puntos por shader (máximo 120 puntos, se toman los mejores 4)
-- **Requisitos**: Efectos visuales creativos, complejidad matemática, animación temporal
+El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiza escenas complejas a archivos BMP, cumpliendo con los siguientes objetivos:
 
-## Fragment Shaders Implementados
+### 🎯 **Puntuación del Proyecto (100 puntos máximo)**
+
+- **40 puntos**: 4 modelos texturizados cargados y renderizados
+- **40 puntos**: 4 fragment shaders creativos únicos aplicados
+- **10 puntos**: Complejidad del modelo más complejo
+- **10 puntos**: Criterio estético y creatividad de la escena
+
+## 🎮 **Modelos 3D Implementados (40 puntos)**
+
+### 1. Plataforma (BowserStadium)
+- **Texturizado**: Sí, múltiples texturas BMP
+- **Complejidad**: Escenario arquitectónico detallado
+- **Transformaciones**: Posicionado como base de la escena
+
+### 2. ChainChomp
+- **Texturizado**: Sí, texturas metálicas y orgánicas
+- **Complejidad**: Personaje con geometría compleja
+- **Transformaciones**: Escala y posición ajustadas
+
+### 3. Darunai
+- **Texturizado**: Sí, múltiples materiales y texturas
+- **Complejidad**: Personaje humanoid muy complejo (10/10)
+- **Transformaciones**: Posicionado prominentemente
+
+### 4. KoopaTroopa
+- **Texturizado**: Sí, texturas de caparazón y cuerpo
+- **Complejidad**: Personaje con caparazón detallado
+- **Transformaciones**: Integrado coherentemente
+
+## 🎨 **Fragment Shaders Creativos (40 puntos)**
 
 ### 1. Firefly Shader (6)
 **Características:**
@@ -81,14 +108,20 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 
 ![alt text](image-3.png)
 
-## Controles
-- Simulación de múltiples índices de refracción
-- Ley de Snell para cálculo de refracción
-- Estructura cristalina hexagonal procedural
-- Interferencia de ondas múltiples
-- Efectos de difracción en bordes
+## 📸 **Proyección en Perspectiva y Tomas de Cámara**
 
-## Controles
+Los modelos están correctamente proyectados en perspectiva mediante una cámara 3D. Para demostrar las diferentes perspectivas y posicionamiento de cámara, se incluye el archivo **`photoshoot.py`** que permite:
+
+- **Cambio entre 4 modelos**: Q/W/E/T para alternar entre modelos
+- **4 tomas de cámara**: 1-4 para diferentes perspectivas
+  - **Medium Shot**: Vista frontal estándar
+  - **Low Angle**: Vista desde abajo hacia arriba
+  - **High Angle**: Vista desde arriba hacia abajo
+  - **Dutch Angle**: Vista inclinada
+- **Rotación automática**: Para mejor visualización
+- **Escalas optimizadas**: Cada modelo con tamaño apropiado
+
+## 🎮 **Controles de la Aplicación Principal**
 
 ### Navegación del Modelo
 - **Flechas**: Mover el modelo (arriba, abajo, izquierda, derecha)
@@ -108,30 +141,38 @@ Este proyecto implementa un rasterizador 3D desde cero en Python con 4 fragment 
 - **Tecla 8**: Dissolve Shader
 - **Tecla 9**: ASCII Shader
 
-## Ejecución
+## 🚀 **Ejecución**
 
+### Aplicación Principal
 ```bash
 python Rasterizer2025.py
 ```
 
-## Estructura del Proyecto
+### Demostración de Perspectivas de Cámara
+```bash
+python photoshoot.py
+```
+
+## 📁 **Estructura del Proyecto**
 
 ```
 CC2018-Rasterization/
-├── Rasterizer2025.py      # Aplicación principal
-├── gl.py                  # Motor de renderizado
+├── Rasterizer2025.py      # Aplicación principal con todos los shaders
+├── photoshoot.py          # Demostración de perspectivas de cámara
+├── gl.py                  # Motor de renderizado desde cero
 ├── shaders.py             # Fragment shaders implementados
-├── model.py               # Carga de modelos 3D
-├── lectorobj.py           # Parser de archivos OBJ
-├── MathLib.py             # Operaciones matemáticas
-├── BMP_Writer.py          # Exportación de imágenes
-└── obj/                   # Modelos y texturas
-    ├── Darunai.obj
-    ├── Darunai.mtl
-    └── *.bmp (texturas)
+├── model.py               # Sistema de carga de modelos 3D
+├── lectorobj.py           # Parser de archivos OBJ/MTL
+├── MathLib.py             # Operaciones matemáticas 3D
+├── BMP_Writer.py          # Exportación de imágenes BMP
+└── obj/                   # Modelos 3D y texturas
+    ├── Plataforma/        # BowserStadium con texturas
+    ├── ChainChomp/        # Modelo de Chain Chomp
+    ├── Darunai/           # Personaje complejo principal
+    └── KoopaTroopa/       # Koopa Troopa con caparazón
 ```
 
-## Implementación Técnica
+## 🏗️ **Implementación Técnica**
 
 ### Fragment Shaders
 Cada shader recibe:
@@ -139,19 +180,38 @@ Cada shader recibe:
 - `barycentrics`: Coordenadas baricéntricas [w0, w1, w2]
 - `**kwargs`: Parámetros opcionales (material, time, etc.)
 
-### Características Técnicas
+### Características Técnicas del Rasterizador
 - **Interpolación Baricéntrica**: Correcta interpolación de UV y normales
 - **Animación Temporal**: Todos los shaders usan el parámetro `time`
-- **Soporte de Texturas**: Integración con materiales y mapas de difusión
+- **Soporte de Texturas**: Integración completa con materiales y mapas de difusión
+- **Z-Buffer**: Manejo correcto de profundidad
+- **Carga OBJ/MTL**: Parser completo para modelos y materiales
+- **Proyección en Perspectiva**: Cámara 3D con transformaciones correctas
 - **Normalización**: Colores en rango [0,1] con clamp automático
 - **Complejidad Matemática**: Uso extensivo de funciones trigonométricas y algoritmos procedurales
 
+## 🎯 **Logros del Proyecto**
 
+- ✅ **4 modelos texturizados** cargados y renderizados correctamente
+- ✅ **4 fragment shaders creativos** únicos y complejos
+- ✅ **Proyección en perspectiva** con cámara 3D
+- ✅ **Transformaciones coherentes** en el mundo 3D
+- ✅ **Escena estéticamente atractiva** con creatividad visual
+- ✅ **Modelo muy complejo** (Darunai - personaje humanoid detallado)
+- 🔄 **Bump mapping** (por implementar)
 
-
-## Dependencias
+## 📦 **Dependencias**
 
 ```bash
 pip install pygame numpy
 ```
+
+## 🎨 **Criterios Estéticos y Creatividad**
+
+La escena combina elementos del universo de Mario Bros con efectos visuales avanzados:
+- **Coherencia temática** entre los modelos seleccionados
+- **Iluminación dinámica** a través de los shaders
+- **Efectos procedurales** que agregan vida a la escena
+- **Composición visual** balanceada con diferentes escalas
+- **Animaciones temporales** que mantienen el interés visual
 

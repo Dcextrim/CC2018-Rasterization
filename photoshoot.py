@@ -25,25 +25,49 @@ clock = pygame.time.Clock()
 # Crear renderer
 rend = Renderer(screen)
 
-# Cargar modelo OBJ con texturas
-ruta_archivo = "obj/Darunai.obj"
+# Cargar los 4 modelos OBJ con texturas
+models = []
+model_names = ["Plataforma (BowserStadium1)", "ChainChomp", "Darunai", "KoopaTroopa"]
+model_paths = [
+    "obj/Plataforma/BowserStadium1.obj",
+    "obj/ChainChomp/ChainChomp.obj", 
+    "obj/Darunai/Darunai.obj",
+    "obj/KoopaTroopa/Koopa.obj"
+]
+
 try:
-    lector = OBJReader(ruta_archivo)
+    for i, ruta_archivo in enumerate(model_paths):
+        lector = OBJReader(ruta_archivo)
+        
+        # Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
+        model = Model()
+        model.load_with_textures(lector)
+        model.vertexShader = vertexShaderWithTexture  # Usar el shader existente
+        
+        # Configurar el modelo 
+        model.translation = [width/2, height/2, 0.0]
+        model.rotation = [0.0, 0.0, 0.0]
+        
+        # Escala personalizada para cada modelo (ajustada para que se vean bien)
+        if i == 0:  # Plataforma (BowserStadium1)
+            model.scale = [15.0, 15.0, 15.0]  # Muy grande porque es muy pequeña
+        elif i == 1:  # ChainChomp
+            model.scale = [20.0, 20.0, 20.0]  # Muy grande porque es muy pequeño
+        elif i == 2:  # Darunai
+            model.scale = [5.0, 5.0, 5.0]    # Se ve bien con esta escala
+        elif i == 3:  # KoopaTroopa
+            model.scale = [25.0, 25.0, 25.0]  # Muy grande porque es muy pequeño
+        
+        models.append(model)
+        print(f"✓ Modelo {i+1} cargado: {model_names[i]} (escala: {model.scale[0]}x)")
     
-    # Crear modelo y cargar vertices del archivo OBJ con soporte para texturas
-    model = Model()
-    model.load_with_textures(lector)
-    model.vertexShader = vertexShaderWithTexture  # Usar el shader existente
-    
-    # Configurar el modelo 
-    model.translation = [width/2, height/2, 0.0]
-    model.rotation = [0.0, 0.0, 0.0]
-    model.scale = [1.0, 1.0, 1.0]  # Escala mínima de 1.0 para vista muy lejana
-    
-    rend.models.append(model)
+    # Inicializar con el primer modelo
+    current_model_index = 0
+    model = models[current_model_index]
+    rend.models = [model]  # Solo mostrar el modelo actual
     
 except Exception as e:
-    print(f"Error cargando el modelo: {e}")
+    print(f"Error cargando los modelos: {e}")
     pygame.quit()
     exit()
 
@@ -80,6 +104,20 @@ shots = {
 }
 
 current_shot = 1
+current_model_index = 0
+
+def change_model(new_index):
+    """Cambia al modelo especificado"""
+    global current_model_index, model
+    if 0 <= new_index < len(models):
+        current_model_index = new_index
+        model = models[current_model_index]
+        rend.models = [model]  # Actualizar el renderer con el nuevo modelo
+        
+        # Aplicar la configuración de la toma actual al nuevo modelo
+        apply_shot_configuration(current_shot)
+        
+        print(f"Modelo actual: {model_names[current_model_index]}")
 
 def apply_shot_configuration(shot_num):
     """Aplica la configuración de una toma específica"""
@@ -91,10 +129,20 @@ def apply_shot_configuration(shot_num):
         # Aplicar transformaciones del modelo
         model.translation = shot_config['translation'].copy()
         model.rotation = shot_config['rotation'].copy() 
-        model.scale = shot_config['scale'].copy()
+        
+        # Escala específica según el modelo actual
+        if current_model_index == 0:  # Plataforma
+            model.scale = [45.0, 45.0, 45.0]
+        elif current_model_index == 1:  # ChainChomp
+            model.scale = [5.0, 5.0, 5.0]
+        elif current_model_index == 2:  # Darunai
+            model.scale = shot_config['scale'].copy()  # Usar escala original (1.0)
+        elif current_model_index == 3:  # KoopaTroopa
+            model.scale = [45.0, 45.0, 45.0]
         
         print(f"Toma actual: {shot_config['name']}")
         print(f"Descripción: {shot_config['description']}")
+        print(f"Escala aplicada: {model.scale[0]}x")
 
 # Configurar modo de renderizado
 rend.primitiveType = TRIANGLES_TEXTURED
@@ -102,9 +150,11 @@ rend.primitiveType = TRIANGLES_TEXTURED
 print("=== PHOTOSHOOT - LAB 3: CAMERAS & TEXTURES ===")
 print("Controles:")
 print("1-4: Cambiar entre las diferentes tomas")
+print("Q/W/E/T: Cambiar entre modelos (Q=Plataforma, W=ChainChomp, E=Darunai, T=KoopaTroopa)")
 print("ESC: Salir")
-print("ENTER: Guardar imagen actual")
 print("R: Activar/desactivar rotación automática")
+print()
+print(f"Modelo actual: {model_names[current_model_index]}")
 print()
 
 # Aplicar toma inicial
@@ -136,16 +186,19 @@ while isRunning:
             elif event.key == pygame.K_4:
                 apply_shot_configuration(4)
             
+            # Controles para cambiar entre modelos
+            elif event.key == pygame.K_q:
+                change_model(0)  # Plataforma
+            elif event.key == pygame.K_w:
+                change_model(1)  # ChainChomp
+            elif event.key == pygame.K_e:
+                change_model(2)  # Darunai
+            elif event.key == pygame.K_t:
+                change_model(3)  # KoopaTroopa
+            
             elif event.key == pygame.K_r:
                 auto_rotate = not auto_rotate
                 print(f"Rotación automática: {'ON' if auto_rotate else 'OFF'}")
-            
-            elif event.key == pygame.K_RETURN:
-                # Guardar imagen actual
-                shot_info = shots[current_shot]
-                filename = f"shot_{current_shot}_{shot_info['name'].replace(' ', '_').lower()}.bmp"
-                GenerateBMP(filename, width, height, 3, rend.frameBuffer)
-                print(f"Imagen guardada: {filename}")
     
     # Rotación automática si está activada
     if auto_rotate:
@@ -156,41 +209,5 @@ while isRunning:
     rend.glRender()
     
     pygame.display.flip()
-
-# Generar las 4 imágenes finales automáticamente
-print("\nGenerando las 4 tomas finales...")
-
-# Desactivar rotación automática para las capturas finales
-auto_rotate = False
-
-for shot_num in range(1, 5):
-    apply_shot_configuration(shot_num)
-    
-    # Aplicar una rotación específica para cada toma para mejor visualización
-    if shot_num == 1:  # Medium shot
-        model.rotation[1] = 180.0  # Rotado 180° para ver de frente
-    elif shot_num == 2:  # Low angle
-        model.rotation[1] = 225.0  # 180° + 45° para ver de frente con ángulo
-    elif shot_num == 3:  # High angle  
-        model.rotation[1] = 150.0  # 180° - 30° para ver de frente con ángulo
-    elif shot_num == 4:  # Dutch angle
-        model.rotation[1] = 195.0  # 180° + 15° para ver de frente con ángulo
-    
-    # Renderizar
-    rend.glClear()
-    rend.glRender()
-    
-    # Guardar imagen
-    shot_info = shots[shot_num]
-    filename = f"final_shot_{shot_num}_{shot_info['name'].replace(' ', '_').lower()}.bmp"
-    GenerateBMP(filename, width, height, 3, rend.frameBuffer)
-    print(f"✓ {filename} - {shot_info['name']}")
-
-print("\n¡Photoshoot completado!")
-print("Se han generado 4 imágenes con las diferentes tomas:")
-print("1. final_shot_1_medium_shot.bmp")
-print("2. final_shot_2_low_angle.bmp") 
-print("3. final_shot_3_high_angle.bmp")
-print("4. final_shot_4_dutch_angle.bmp")
 
 pygame.quit()

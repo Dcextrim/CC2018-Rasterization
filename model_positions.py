@@ -51,4 +51,4 @@ def apply_model_positions(model1, model2, model3=None, model4=None):
     if model4 is not None:
         models_applied += 1
     
-    print(f"✅ Posiciones predefinidas aplicadas a {models_applied} modelos")
+    print(f"Posiciones predefinidas aplicadas a {models_applied} modelos")
