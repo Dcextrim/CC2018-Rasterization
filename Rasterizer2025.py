@@ -40,8 +40,8 @@ background_enabled = True
 # Variable para tiempo acumulado
 time_accumulator = 0.0
 
-# Cargar primer modelo OBJ con texturas (Plataforma)
-ruta_archivo1 = "obj/Plataforma/BowserStadium1.obj"
+# Cargar primer modelo OBJ con texturas (Star)
+ruta_archivo1 = "obj/Star/star.obj"
 lector1 = OBJReader(ruta_archivo1)
 
 # Crear primer modelo
@@ -58,8 +58,8 @@ Model2 = Model()
 Model2.load_with_textures(lector2)
 Model2.vertexShader = vertexShaderWithTexture
 
-# Cargar tercer modelo OBJ con texturas (Darunai)
-ruta_archivo3 = "obj/Darunai/Darunai.obj"
+# Cargar tercer modelo OBJ con texturas (FlyGuy)
+ruta_archivo3 = "obj/FlyGuy/FlyGuy.obj"
 lector3 = OBJReader(ruta_archivo3)
 
 # Crear tercer modelo
@@ -93,20 +93,20 @@ rend.models.append(Model4)
 
 # Inicializar el sistema de coordenadas
 coord_manager = CoordinateManager()
-coord_manager.register_model(Model1, "Plataforma (BowserStadium1)", "Model1")
+coord_manager.register_model(Model1, "Star", "Model1")
 coord_manager.register_model(Model2, "ChainChomp", "Model2")
-coord_manager.register_model(Model3, "Darunai", "Model3")
+coord_manager.register_model(Model3, "FlyGuy", "Model3")
 coord_manager.register_model(Model4, "KoopaTroopa", "Model4")
 
 # Variable para controlar qué modelo está activo para los controles
 active_model = 0  # 0 para Model1, 1 para Model2, 2 para Model3, 3 para Model4
 
 print("=== MODELOS CARGADOS ===")
-print("Modelo 1: Plataforma (BowserStadium1)")
+print("Modelo 1: Star")
 print("Modelo 2: ChainChomp")
-print("Modelo 3: Darunai")
+print("Modelo 3: FlyGuy")
 print("Modelo 4: KoopaTroopa")
-print("Modelo activo: Plataforma (Modelo 1)")
+print("Modelo activo: Star (Modelo 1)")
 print("Usa TAB para cambiar entre modelos")
 print("Usa P para ver coordenadas, G para guardarlas, R para resetear")
 print("========================")
@@ -158,7 +158,7 @@ while isRunning:
                     print("Imagen de fondo desactivada")
             elif event.key == pygame.K_TAB: #Si apacho la tecla TAB - cambiar modelo activo
                 active_model = (active_model + 1) % 4  # Cicla entre 0, 1, 2, 3
-                model_names = ["Plataforma (Modelo 1)", "ChainChomp (Modelo 2)", "Darunai (Modelo 3)", "KoopaTroopa (Modelo 4)"]
+                model_names = ["Star (Modelo 1)", "ChainChomp (Modelo 2)", "FlyGuy (Modelo 3)", "KoopaTroopa (Modelo 4)"]
                 print(f"Modelo activo: {model_names[active_model]}")
             elif event.key == pygame.K_p: #Si apacho la tecla P - mostrar coordenadas
                 model_ids = ["Model1", "Model2", "Model3", "Model4"]
