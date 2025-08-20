@@ -1,0 +1,29 @@
+newmtl NemuMat44
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd 26E73DFA_fix.bmp
+
+newmtl NemuMat45
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd 1C72995D_fix.bmp
+
+newmtl NemuMat32
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd cap.bmp
+
+newmtl NemuMat47
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd vest.bmp
+
+newmtl NemuMat49
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd skin.bmp
+
+newmtl NemuMat50
+Kd 0.800000 0.800000 0.800000
+illum 1
+map_Kd shoe.bmp

@@ -2,24 +2,24 @@
 # Configuración de posiciones predefinidas para los modelos
 
 # Modelo 1 - Plataforma (BowserStadium1)
-MODEL1_TRANSLATION = [592.62, 101.79, 2.81]
+MODEL1_TRANSLATION = [919.89, 18.55, 2.81]
 MODEL1_ROTATION = [-18.10, 34.46, 0.00]
-MODEL1_SCALE = [80.384, 80.384, 80.384]
+MODEL1_SCALE = [34.259, 34.259, 34.259]
 
 # Modelo 2 - ChainChomp
-MODEL2_TRANSLATION = [537.21, 340.67, 0.02]
-MODEL2_ROTATION = [-1.90, 89.44, 0.00]
-MODEL2_SCALE = [1.770, 1.770, 1.770]
+MODEL2_TRANSLATION = [528.96, 437.47, 0.02]
+MODEL2_ROTATION = [-1.90, 86.68, -5.58]
+MODEL2_SCALE = [2.182, 2.182, 2.182]
 
 # Modelo 3 - Darunai (posiciones iniciales, ajustar según necesidad)
-MODEL3_TRANSLATION = [-45.18, -161.83, 0.00]
-MODEL3_ROTATION = [10.30, 175.68, 27.42]
-MODEL3_SCALE = [3.689, 3.689, 3.689]
+MODEL3_TRANSLATION = [93.85, 265.02, 0.00]
+MODEL3_ROTATION = [-4.26, 169.50, 0.24]
+MODEL3_SCALE = [0.442, 0.442, 0.442]
 
 # Modelo 4 - KoopaTroopa (posiciones iniciales, ajustar según necesidad)
-MODEL4_TRANSLATION = [612.56, 298.16, 0.00]
+MODEL4_TRANSLATION = [477.80, 137.10, 0.00]
 MODEL4_ROTATION = [0.00, 282.56, -2.18]
-MODEL4_SCALE = [16.515, 16.515, 16.515]
+MODEL4_SCALE = [60.316, 60.316, 60.316]
 
 def apply_model_positions(model1, model2, model3=None, model4=None):
     """Aplica las posiciones predefinidas a los modelos"""

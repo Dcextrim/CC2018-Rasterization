@@ -1,22 +1,23 @@
-# Coordenadas guardadas automaticamente
+# Coordenadas guardadas automáticamente
+# Copia estos valores a tu código para usarlos como posiciones iniciales
 
 # Plataforma (BowserStadium1)
-Model1.translation = [592.62, 101.79, 2.81]
-Model1.rotation = [-18.10, 34.46, 0.00]
-Model1.scale = [80.384, 80.384, 80.384]
+Model1.translation = [740.18, 18.55, 2.81]
+Model1.rotation = [-18.10, 177.92, 0.00]
+Model1.scale = [4.499, 4.499, 4.499]
 
 # ChainChomp
-Model2.translation = [537.21, 340.67, 0.02]
-Model2.rotation = [-1.90, 89.44, 0.00]
-Model2.scale = [1.770, 1.770, 1.770]
+Model2.translation = [528.96, 437.47, 0.02]
+Model2.rotation = [-1.90, 86.68, -5.58]
+Model2.scale = [2.182, 2.182, 2.182]
 
 # Darunai
-Model3.translation = [-45.18, -161.83, 0.00]
-Model3.rotation = [10.30, 175.68, 27.42]
-Model3.scale = [3.689, 3.689, 3.689]
+Model3.translation = [93.85, 265.02, 0.00]
+Model3.rotation = [-4.26, 169.50, 0.24]
+Model3.scale = [0.442, 0.442, 0.442]
 
 # KoopaTroopa
-Model4.translation = [612.56, 298.16, 0.00]
+Model4.translation = [477.80, 137.10, 0.00]
 Model4.rotation = [0.00, 282.56, -2.18]
-Model4.scale = [16.515, 16.515, 16.515]
+Model4.scale = [61.112, 61.112, 61.112]
 

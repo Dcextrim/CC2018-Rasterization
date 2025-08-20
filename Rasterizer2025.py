@@ -32,7 +32,7 @@ clock = pygame.time.Clock()
 rend = Renderer(screen)
 
 # Cargar imagen de fondo
-rend.loadBackgroundImage("Fondo/fondo.jpg")
+rend.loadBackgroundImage("Fondo/fondo2.jpg")
 
 # Variable para controlar si la imagen de fondo está activa
 background_enabled = True
