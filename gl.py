@@ -12,6 +12,7 @@ TRIANGLES_FIREFLY = 5
 TRIANGLES_HOLOGRAM = 6
 TRIANGLES_DISSOLVE = 7
 TRIANGLES_ASCII = 8
+TRIANGLES_MULTI_SHADER = 9  # Nuevo modo: cada modelo con shader diferente
 
 class Renderer(object):
     def __init__(self, screen):
@@ -370,11 +371,12 @@ class Renderer(object):
                         self.glPoint(x, y, final_color)
 
     def glRender(self): #Dibuja el contenido
-        for model in self.models:
+        for model_index, model in enumerate(self.models):
 
             self.activeModelMatrix = model.GetModelMatrix() #Obtener la matriz del modelo
             self.activeVertexShader = model.vertexShader #Obtener el shader de vertices
             self.activeModel = model  # Mantener referencia al modelo actual
+            self.activeModelIndex = model_index  # Mantener índice del modelo actual
 
             vertexBuffer = []
 
@@ -635,6 +637,55 @@ class Renderer(object):
                         material = self.activeModel.get_triangle_material(triangle_index)
                     
                     # Dibujar triángulo con ascii shader
+                    self.glTriangleTextured(A, B, C, material)
+                
+                triangle_index += 1
+
+        elif self.primitiveType == TRIANGLES_MULTI_SHADER: #Multi-shader: cada modelo usa un shader diferente
+            # Mapeo de índices de modelo a shaders
+            shader_map = {
+                0: 'firefly',    # Star
+                1: 'hologram',   # ChainChomp  
+                2: 'dissolve',   # FlyGuy
+                3: 'ascii'       # KoopaTroopa
+            }
+            
+            # Obtener el shader correspondiente al modelo activo
+            model_index = getattr(self, 'activeModelIndex', 0) % 4
+            shader_type = shader_map[model_index]
+            
+            # Importar y asignar el shader correspondiente
+            if shader_type == 'firefly':
+                from shaders import fireflyShader
+                self.activeFragmentShader = fireflyShader
+            elif shader_type == 'hologram':
+                from shaders import hologramShader
+                self.activeFragmentShader = hologramShader
+            elif shader_type == 'dissolve':
+                from shaders import dissolveShader
+                self.activeFragmentShader = dissolveShader
+            elif shader_type == 'ascii':
+                from shaders import asciiShader
+                self.activeFragmentShader = asciiShader
+            
+            for i in range(0, len(buffer), vertexOffset * 3):
+                # Extraer vértices del buffer (formato: x,y,z,u,v,nx,ny,nz)
+                A = [ buffer[i + j + vertexOffset * 0] for j in range(vertexOffset) ]
+                B = [ buffer[i + j + vertexOffset * 1] for j in range(vertexOffset) ]
+                C = [ buffer[i + j + vertexOffset * 2] for j in range(vertexOffset) ]
+                
+                # Verificar que el triángulo no sea degenerado
+                v1 = [(B[0] - A[0]), (B[1] - A[1]), (B[2] - A[2])]
+                v2 = [(C[0] - A[0]), (C[1] - A[1]), (C[2] - A[2])]
+                cross_product_magnitude = abs(v1[0]*v2[1] - v1[1]*v2[0])
+                
+                if cross_product_magnitude > 1e-6:
+                    # Obtener el material para este triángulo del modelo activo
+                    material = None
+                    if self.activeModel and hasattr(self.activeModel, 'get_triangle_material'):
+                        material = self.activeModel.get_triangle_material(triangle_index)
+                    
+                    # Dibujar triángulo con el shader asignado
                     self.glTriangleTextured(A, B, C, material)
                 
                 triangle_index += 1

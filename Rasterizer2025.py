@@ -14,7 +14,9 @@ CONTROLES:
 - A/D: Rotar en Z
 - Q/E: Rotar en X
 - Z/C: Rotar en Y
+- 0: Multi-Shader (cada modelo con shader diferente)
 - 1/2/3/4/5/6/7/8/9: Cambiar tipo (puntos/líneas/triángulos/triángulos sólidos/triángulos con textura/firefly shader/hologram shader/dissolve shader/ascii shader)
+- 0: Modo multi-shader (cada modelo con shader diferente)
 - B: Alternar imagen de fondo
 - TAB: Cambiar entre modelo 1, 2, 3 y 4 (ciclo)
 - P: Mostrar coordenadas del modelo activo
@@ -129,7 +131,11 @@ while isRunning:
             isRunning = False
 
         elif event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_1: #Si apacho la tecla 1
+            if event.key == pygame.K_0: #Si apacho la tecla 0 - modo multi-shader
+                rend.primitiveType = TRIANGLES_MULTI_SHADER
+                print("Modo Multi-Shader activado: Cada modelo con shader diferente")
+                print("Star = Firefly | ChainChomp = Hologram | FlyGuy = Dissolve | KoopaTroopa = ASCII")
+            elif event.key == pygame.K_1: #Si apacho la tecla 1
                 rend.primitiveType = POINTS
             elif event.key == pygame.K_2: #Si apacho la tecla 2
                 rend.primitiveType = LINES
