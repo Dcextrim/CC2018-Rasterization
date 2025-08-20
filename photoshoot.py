@@ -27,11 +27,11 @@ rend = Renderer(screen)
 
 # Cargar los 4 modelos OBJ con texturas
 models = []
-model_names = ["Plataforma (BowserStadium1)", "ChainChomp", "Darunai", "KoopaTroopa"]
+model_names = ["Star", "ChainChomp", "FlyGuy", "KoopaTroopa"]
 model_paths = [
-    "obj/Plataforma/BowserStadium1.obj",
+    "obj/Star/Star.obj",
     "obj/ChainChomp/ChainChomp.obj", 
-    "obj/Darunai/Darunai.obj",
+    "obj/FlyGuy/FlyGuy.obj",
     "obj/KoopaTroopa/Koopa.obj"
 ]
 
@@ -48,15 +48,15 @@ try:
         model.translation = [width/2, height/2, 0.0]
         model.rotation = [0.0, 0.0, 0.0]
         
-        # Escala personalizada para cada modelo (ajustada para que se vean bien)
-        if i == 0:  # Plataforma (BowserStadium1)
-            model.scale = [15.0, 15.0, 15.0]  # Muy grande porque es muy pequeña
+        # Escala personalizada para cada modelo
+        if i == 0:  # Star
+            model.scale = [35.0, 35.0, 35.0]
         elif i == 1:  # ChainChomp
-            model.scale = [20.0, 20.0, 20.0]  # Muy grande porque es muy pequeño
-        elif i == 2:  # Darunai
-            model.scale = [5.0, 5.0, 5.0]    # Se ve bien con esta escala
+            model.scale = [2.2, 2.2, 2.2]
+        elif i == 2:  # FlyGuy
+            model.scale = [54.0, 54.0, 54.0]
         elif i == 3:  # KoopaTroopa
-            model.scale = [25.0, 25.0, 25.0]  # Muy grande porque es muy pequeño
+            model.scale = [67.0, 67.0, 67.0]
         
         models.append(model)
         print(f"✓ Modelo {i+1} cargado: {model_names[i]} (escala: {model.scale[0]}x)")
@@ -131,14 +131,14 @@ def apply_shot_configuration(shot_num):
         model.rotation = shot_config['rotation'].copy() 
         
         # Escala específica según el modelo actual
-        if current_model_index == 0:  # Plataforma
-            model.scale = [45.0, 45.0, 45.0]
+        if current_model_index == 0:  # Star
+            model.scale = [35.0, 35.0, 35.0]
         elif current_model_index == 1:  # ChainChomp
-            model.scale = [5.0, 5.0, 5.0]
-        elif current_model_index == 2:  # Darunai
-            model.scale = shot_config['scale'].copy()  # Usar escala original (1.0)
+            model.scale = [2.2, 2.2, 2.2]
+        elif current_model_index == 2:  # FlyGuy
+            model.scale = [54.0, 54.0, 54.0]
         elif current_model_index == 3:  # KoopaTroopa
-            model.scale = [45.0, 45.0, 45.0]
+            model.scale = [67.0, 67.0, 67.0]
         
         print(f"Toma actual: {shot_config['name']}")
         print(f"Descripción: {shot_config['description']}")
@@ -150,7 +150,7 @@ rend.primitiveType = TRIANGLES_TEXTURED
 print("=== PHOTOSHOOT - LAB 3: CAMERAS & TEXTURES ===")
 print("Controles:")
 print("1-4: Cambiar entre las diferentes tomas")
-print("Q/W/E/T: Cambiar entre modelos (Q=Plataforma, W=ChainChomp, E=Darunai, T=KoopaTroopa)")
+print("Q/W/E/T: Cambiar entre modelos (Q=Star, W=ChainChomp, E=FlyGuy, T=KoopaTroopa)")
 print("ESC: Salir")
 print("R: Activar/desactivar rotación automática")
 print()
@@ -188,11 +188,11 @@ while isRunning:
             
             # Controles para cambiar entre modelos
             elif event.key == pygame.K_q:
-                change_model(0)  # Plataforma
+                change_model(0)  # Star
             elif event.key == pygame.K_w:
                 change_model(1)  # ChainChomp
             elif event.key == pygame.K_e:
-                change_model(2)  # Darunai
+                change_model(2)  # FlyGuy
             elif event.key == pygame.K_t:
                 change_model(3)  # KoopaTroopa
             

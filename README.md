@@ -17,25 +17,25 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 
 ## 🎮 **Modelos 3D Implementados (40 puntos)**
 
-### 1. Plataforma (BowserStadium)
-- **Texturizado**: Sí, múltiples texturas BMP
-- **Complejidad**: Escenario arquitectónico detallado
-- **Transformaciones**: Posicionado como base de la escena
+### 1. Star (Estrella de Mario)
+- **Texturizado**: Sí, texturas doradas y brillantes
+- **Complejidad**: Geometría estrellada con detalles procedurales
+- **Transformaciones**: Posicionado como elemento central decorativo
 
 ### 2. ChainChomp
 - **Texturizado**: Sí, texturas metálicas y orgánicas
-- **Complejidad**: Personaje con geometría compleja
-- **Transformaciones**: Escala y posición ajustadas
+- **Complejidad**: Personaje esférico con geometría compleja
+- **Transformaciones**: Escala y posición ajustadas para prominencia
 
-### 3. Darunai
-- **Texturizado**: Sí, múltiples materiales y texturas
-- **Complejidad**: Personaje humanoid muy complejo (10/10)
-- **Transformaciones**: Posicionado prominentemente
+### 3. FlyGuy (Shy Guy Volador)
+- **Texturizado**: Sí, múltiples materiales y texturas coloridas
+- **Complejidad**: Personaje volador muy detallado (10/10)
+- **Transformaciones**: Posicionado dinámicamente en la escena
 
 ### 4. KoopaTroopa
 - **Texturizado**: Sí, texturas de caparazón y cuerpo
 - **Complejidad**: Personaje con caparazón detallado
-- **Transformaciones**: Integrado coherentemente
+- **Transformaciones**: Integrado coherentemente en la composición
 
 ## 🎨 **Fragment Shaders Creativos (40 puntos)**
 
@@ -108,11 +108,29 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 
 ![alt text](image-3.png)
 
+## 🌟 **Funcionalidad Multi-Shader**
+
+Una característica especial del rasterizador es el **modo Multi-Shader** (Tecla 0), que permite demostrar todos los shaders creativos simultáneamente aplicando un shader diferente a cada modelo:
+
+### Mapeo Automático de Shaders
+- **Star** → **Firefly Shader**: La estrella brilla con efecto de luciérnagas doradas
+- **ChainChomp** → **Hologram Shader**: El Chain Chomp aparece como un holograma futurista
+- **FlyGuy** → **Dissolve Shader**: El Shy Guy volador se desintegra proceduralmente
+- **KoopaTroopa** → **ASCII Shader**: El Koopa se convierte en arte ASCII animado
+
+### Beneficios de la Funcionalidad
+- **Demostración completa**: Muestra todos los shaders en una sola vista
+- **Eficiencia visual**: Permite comparar diferentes efectos simultáneamente
+- **Presentación profesional**: Ideal para mostrar la versatilidad del motor
+- **Creatividad técnica**: Cada modelo mantiene su shader asignado automáticamente
+
+Esta funcionalidad convierte el rasterizador en una herramienta de demostración completa que exhibe toda la gama de efectos visuales implementados.
+
 ## 📸 **Proyección en Perspectiva y Tomas de Cámara**
 
 Los modelos están correctamente proyectados en perspectiva mediante una cámara 3D. Para demostrar las diferentes perspectivas y posicionamiento de cámara, se incluye el archivo **`photoshoot.py`** que permite:
 
-- **Cambio entre 4 modelos**: Q/W/E/T para alternar entre modelos
+- **Cambio entre 4 modelos**: Q/W/E/T para alternar entre modelos (Star/ChainChomp/FlyGuy/KoopaTroopa)
 - **4 tomas de cámara**: 1-4 para diferentes perspectivas
   - **Medium Shot**: Vista frontal estándar
   - **Low Angle**: Vista desde abajo hacia arriba
@@ -131,6 +149,11 @@ Los modelos están correctamente proyectados en perspectiva mediante una cámara
 - **Z/C**: Rotar en eje Y
 
 ### Selección de Shaders
+- **Tecla 0**: 🌟 **Multi-Shader** (cada modelo con shader diferente)
+  - Star = Firefly Shader
+  - ChainChomp = Hologram Shader
+  - FlyGuy = Dissolve Shader
+  - KoopaTroopa = ASCII Shader
 - **Tecla 1**: Puntos
 - **Tecla 2**: Líneas
 - **Tecla 3**: Triángulos (wireframe)
@@ -140,6 +163,9 @@ Los modelos están correctamente proyectados en perspectiva mediante una cámara
 - **Tecla 7**: Hologram Shader
 - **Tecla 8**: Dissolve Shader
 - **Tecla 9**: ASCII Shader
+
+### Cambio de Modelos
+- **TAB**: Alternar entre los 4 modelos cargados
 
 ## 🚀 **Ejecución**
 
@@ -165,10 +191,12 @@ CC2018-Rasterization/
 ├── lectorobj.py           # Parser de archivos OBJ/MTL
 ├── MathLib.py             # Operaciones matemáticas 3D
 ├── BMP_Writer.py          # Exportación de imágenes BMP
+├── png_reader.py          # Soporte para texturas PNG
+├── mtl_reader.py          # Lector avanzado de materiales
 └── obj/                   # Modelos 3D y texturas
-    ├── Plataforma/        # BowserStadium con texturas
+    ├── Star/              # Estrella de Mario con texturas
     ├── ChainChomp/        # Modelo de Chain Chomp
-    ├── Darunai/           # Personaje complejo principal
+    ├── FlyGuy/            # Shy Guy volador con texturas PNG
     └── KoopaTroopa/       # Koopa Troopa con caparazón
 ```
 
@@ -183,22 +211,25 @@ Cada shader recibe:
 ### Características Técnicas del Rasterizador
 - **Interpolación Baricéntrica**: Correcta interpolación de UV y normales
 - **Animación Temporal**: Todos los shaders usan el parámetro `time`
-- **Soporte de Texturas**: Integración completa con materiales y mapas de difusión
+- **Soporte de Texturas**: Integración completa con materiales y mapas de difusión (BMP/PNG)
 - **Z-Buffer**: Manejo correcto de profundidad
 - **Carga OBJ/MTL**: Parser completo para modelos y materiales
 - **Proyección en Perspectiva**: Cámara 3D con transformaciones correctas
 - **Normalización**: Colores en rango [0,1] con clamp automático
 - **Complejidad Matemática**: Uso extensivo de funciones trigonométricas y algoritmos procedurales
+- **Multi-Shader**: Funcionalidad para aplicar diferentes shaders a cada modelo simultáneamente
 
 ## 🎯 **Logros del Proyecto**
 
-- ✅ **4 modelos texturizados** cargados y renderizados correctamente
-- ✅ **4 fragment shaders creativos** únicos y complejos
+- ✅ **4 modelos texturizados** cargados y renderizados correctamente (Star, ChainChomp, FlyGuy, KoopaTroopa)
+- ✅ **4 fragment shaders creativos** únicos y complejos (Firefly, Hologram, Dissolve, ASCII)
 - ✅ **Proyección en perspectiva** con cámara 3D
 - ✅ **Transformaciones coherentes** en el mundo 3D
 - ✅ **Escena estéticamente atractiva** con creatividad visual
-- ✅ **Modelo muy complejo** (Darunai - personaje humanoid detallado)
-- 🔄 **Bump mapping** (por implementar)
+- ✅ **Modelo muy complejo** (FlyGuy - personaje volador muy detallado)
+- ✅ **Soporte PNG/BMP**: Compatibilidad con múltiples formatos de textura
+- ✅ **Multi-Shader**: Funcionalidad para demostrar todos los shaders simultáneamente
+- ✅ **Sistema de cámaras**: Múltiples perspectivas y ángulos de visión
 
 ## 📦 **Dependencias**
 
@@ -209,9 +240,11 @@ pip install pygame numpy
 ## 🎨 **Criterios Estéticos y Creatividad**
 
 La escena combina elementos del universo de Mario Bros con efectos visuales avanzados:
-- **Coherencia temática** entre los modelos seleccionados
-- **Iluminación dinámica** a través de los shaders
-- **Efectos procedurales** que agregan vida a la escena
-- **Composición visual** balanceada con diferentes escalas
-- **Animaciones temporales** que mantienen el interés visual
+- **Coherencia temática** entre los modelos seleccionados (estrella, enemigos clásicos)
+- **Iluminación dinámica** a través de los shaders procedurales
+- **Efectos procedurales** que agregan vida y movimiento a la escena
+- **Composición visual** balanceada con diferentes escalas y posiciones
+- **Animaciones temporales** que mantienen el interés visual constante
+- **Multi-Shader** que permite demostrar la versatilidad completa del motor
+- **Compatibilidad universal** con texturas PNG y BMP para máxima flexibilidad
 
