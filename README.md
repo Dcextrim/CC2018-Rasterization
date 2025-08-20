@@ -8,44 +8,34 @@ Este proyecto implementa un rasterizador 3D completo desde cero en Python que de
 
 El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiza escenas complejas a archivos BMP, cumpliendo con los siguientes objetivos:
 
-### 🎯 **Puntuación del Proyecto (100 puntos máximo)**
-
-- **40 puntos**: 4 modelos texturizados cargados y renderizados
-- **40 puntos**: 4 fragment shaders creativos únicos aplicados
-- **10 puntos**: Complejidad del modelo más complejo
-- **10 puntos**: Criterio estético y creatividad de la escena
-
-## 🎮 **Modelos 3D Implementados (40 puntos)**
+## **Modelos 3D Implementados**
 
 ### 1. Star (Estrella de Mario)
-- **Texturizado**: Sí, texturas doradas y brillantes
-- **Complejidad**: Geometría estrellada con detalles procedurales
-- **Transformaciones**: Posicionado como elemento central decorativo
+![Imagen de WhatsApp 2025-08-19 a las 21 29 14_b1df808d](https://github.com/user-attachments/assets/dd959cde-e16f-4c05-aae7-eb07c01fe5bd)
+
 
 ### 2. ChainChomp
-- **Texturizado**: Sí, texturas metálicas y orgánicas
-- **Complejidad**: Personaje esférico con geometría compleja
-- **Transformaciones**: Escala y posición ajustadas para prominencia
+![Imagen de WhatsApp 2025-08-19 a las 21 29 37_0d01f5c6](https://github.com/user-attachments/assets/147a048a-0bc3-4abf-a163-cd79a9a64585)
+
 
 ### 3. FlyGuy (Shy Guy Volador)
-- **Texturizado**: Sí, múltiples materiales y texturas coloridas
-- **Complejidad**: Personaje volador muy detallado (10/10)
-- **Transformaciones**: Posicionado dinámicamente en la escena
+![Imagen de WhatsApp 2025-08-19 a las 21 29 56_38403f9a](https://github.com/user-attachments/assets/fb92de25-6385-4d4f-be43-abf2d88995da)
+
 
 ### 4. KoopaTroopa
-- **Texturizado**: Sí, texturas de caparazón y cuerpo
-- **Complejidad**: Personaje con caparazón detallado
-- **Transformaciones**: Integrado coherentemente en la composición
+![Imagen de WhatsApp 2025-08-19 a las 21 30 28_701384d7](https://github.com/user-attachments/assets/a5f460a6-0ab3-43bb-a348-edb4229e9461)
 
-## 🎨 **Fragment Shaders Creativos (40 puntos)**
+
+## **Fragment Shaders**
 
 ### 1. Firefly Shader (6)
 **Características:**
-- Simulación de luciérnagas bioluminiscentes
+- Simulación de luces
 - Emisión de luz pulsante orgánica
 - Partículas flotantes procedurales
 - Colores cálidos con gradientes dinámicos
 - Efectos de respiración temporal
+
 
 **Técnicas utilizadas:**
 - Ruido procedural para distribución de luciérnagas
@@ -53,7 +43,8 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 - Interpolación de colores cálidos
 - Animación basada en tiempo
 
-![alt text](image.png)
+![Imagen de WhatsApp 2025-08-19 a las 21 27 31_325b6b36](https://github.com/user-attachments/assets/cfb1c57f-c554-4590-ba32-f94203472df9)
+
 
 ### 2. Hologram Shader (7)
 **Características:**
@@ -69,7 +60,8 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 - Efectos de ruido para glitch
 - Modulación temporal de transparencia
 
-![alt text](image-1.png)
+![Imagen de WhatsApp 2025-08-19 a las 21 27 44_fe5086f0](https://github.com/user-attachments/assets/8b4752f8-793a-4ace-97bc-e3516930836f)
+
 
 ### 3. Dissolve Shader (8)
 **Características:**
@@ -85,7 +77,8 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 - Detección de bordes para efectos de iluminación
 - Simulación de chispas con colores cálidos
 
-![alt text](image-2.png)
+![Imagen de WhatsApp 2025-08-19 a las 21 27 51_754eb542](https://github.com/user-attachments/assets/6c504009-02b7-4061-aeef-059b5eba22d8)
+
 
 ### 4. ASCII Shader (9)
 **Características:**
@@ -106,9 +99,10 @@ El rasterizador lee archivos OBJ, aplica múltiples shaders creativos y renderiz
 - Efectos de glitch aleatorio y parpadeo temporal
 - Mezcla con color base desaturado y tinte de terminal
 
-![alt text](image-3.png)
+![Imagen de WhatsApp 2025-08-19 a las 21 28 00_4b016a66](https://github.com/user-attachments/assets/631d97f1-f579-43c9-8373-000953cfbc03)
 
-## 🌟 **Funcionalidad Multi-Shader**
+
+## **Funcionalidad Multi-Shader**
 
 Una característica especial del rasterizador es el **modo Multi-Shader** (Tecla 0), que permite demostrar todos los shaders creativos simultáneamente aplicando un shader diferente a cada modelo:
 
@@ -125,8 +119,10 @@ Una característica especial del rasterizador es el **modo Multi-Shader** (Tecla
 - **Creatividad técnica**: Cada modelo mantiene su shader asignado automáticamente
 
 Esta funcionalidad convierte el rasterizador en una herramienta de demostración completa que exhibe toda la gama de efectos visuales implementados.
+<img width="1434" height="748" alt="image" src="https://github.com/user-attachments/assets/f9c26265-eabe-4ab0-8fb0-50141b53ee42" />
 
-## 📸 **Proyección en Perspectiva y Tomas de Cámara**
+
+## **Proyección en Perspectiva y Tomas de Cámara**
 
 Los modelos están correctamente proyectados en perspectiva mediante una cámara 3D. Para demostrar las diferentes perspectivas y posicionamiento de cámara, se incluye el archivo **`photoshoot.py`** que permite:
 
@@ -139,7 +135,7 @@ Los modelos están correctamente proyectados en perspectiva mediante una cámara
 - **Rotación automática**: Para mejor visualización
 - **Escalas optimizadas**: Cada modelo con tamaño apropiado
 
-## 🎮 **Controles de la Aplicación Principal**
+## **Controles de la Aplicación Principal**
 
 ### Navegación del Modelo
 - **Flechas**: Mover el modelo (arriba, abajo, izquierda, derecha)
@@ -149,7 +145,7 @@ Los modelos están correctamente proyectados en perspectiva mediante una cámara
 - **Z/C**: Rotar en eje Y
 
 ### Selección de Shaders
-- **Tecla 0**: 🌟 **Multi-Shader** (cada modelo con shader diferente)
+- **Tecla 0**: **Multi-Shader** (cada modelo con shader diferente)
   - Star = Firefly Shader
   - ChainChomp = Hologram Shader
   - FlyGuy = Dissolve Shader
@@ -167,7 +163,7 @@ Los modelos están correctamente proyectados en perspectiva mediante una cámara
 ### Cambio de Modelos
 - **TAB**: Alternar entre los 4 modelos cargados
 
-## 🚀 **Ejecución**
+## **Ejecución**
 
 ### Aplicación Principal
 ```bash
@@ -179,7 +175,7 @@ python Rasterizer2025.py
 python photoshoot.py
 ```
 
-## 📁 **Estructura del Proyecto**
+## **Estructura del Proyecto**
 
 ```
 CC2018-Rasterization/
@@ -200,7 +196,7 @@ CC2018-Rasterization/
     └── KoopaTroopa/       # Koopa Troopa con caparazón
 ```
 
-## 🏗️ **Implementación Técnica**
+## **Implementación Técnica**
 
 ### Fragment Shaders
 Cada shader recibe:
@@ -219,32 +215,9 @@ Cada shader recibe:
 - **Complejidad Matemática**: Uso extensivo de funciones trigonométricas y algoritmos procedurales
 - **Multi-Shader**: Funcionalidad para aplicar diferentes shaders a cada modelo simultáneamente
 
-## 🎯 **Logros del Proyecto**
-
-- ✅ **4 modelos texturizados** cargados y renderizados correctamente (Star, ChainChomp, FlyGuy, KoopaTroopa)
-- ✅ **4 fragment shaders creativos** únicos y complejos (Firefly, Hologram, Dissolve, ASCII)
-- ✅ **Proyección en perspectiva** con cámara 3D
-- ✅ **Transformaciones coherentes** en el mundo 3D
-- ✅ **Escena estéticamente atractiva** con creatividad visual
-- ✅ **Modelo muy complejo** (FlyGuy - personaje volador muy detallado)
-- ✅ **Soporte PNG/BMP**: Compatibilidad con múltiples formatos de textura
-- ✅ **Multi-Shader**: Funcionalidad para demostrar todos los shaders simultáneamente
-- ✅ **Sistema de cámaras**: Múltiples perspectivas y ángulos de visión
-
-## 📦 **Dependencias**
+## **Dependencias**
 
 ```bash
 pip install pygame numpy
 ```
-
-## 🎨 **Criterios Estéticos y Creatividad**
-
-La escena combina elementos del universo de Mario Bros con efectos visuales avanzados:
-- **Coherencia temática** entre los modelos seleccionados (estrella, enemigos clásicos)
-- **Iluminación dinámica** a través de los shaders procedurales
-- **Efectos procedurales** que agregan vida y movimiento a la escena
-- **Composición visual** balanceada con diferentes escalas y posiciones
-- **Animaciones temporales** que mantienen el interés visual constante
-- **Multi-Shader** que permite demostrar la versatilidad completa del motor
-- **Compatibilidad universal** con texturas PNG y BMP para máxima flexibilidad
 
